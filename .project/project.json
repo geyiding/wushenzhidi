@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "project_id": "m_d3hi",
+  "name": "无神之地",
+  "version": "1.0.0",
+  "author": {
+    "name": "无神之地",
+    "id": "1534563900"
+  },
+  "entry": "main.lua",
+  "description": {
+    "short": "无神之地",
+    "long": "无神之地游戏项目。"
+  },
+  "@runtime": {
+    "taptap_publish": {
+      "title": "无神之地",
+      "description": "无神之地游戏项目。",
+      "category": "adventure",
+      "collection_type": "adventure",
+      "screen_orientation": "landscape",
+      "app_platforms": "1"
+    }
+  },
+  "taptap_publish": {
+    "app_id": 1204269,
+    "developer_id": 393565,
+    "miniapp_id": "tapmczqbudxnc9ooqk"
+  }
+}
