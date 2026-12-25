@@ -1,0 +1,2 @@
+pause, input, confirm and cancel passed
+death, retry, corrupt slot fallback passed

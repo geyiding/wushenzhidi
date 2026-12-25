@@ -1,0 +1,19 @@
+5 map
+32 keys1-0
+57 keys1-1
+107 keys1-2
+157 boss1-3
+385 loot1-3
+434 reveal1
+440 evac1-3
+522 win1
+534 unlocked
+561 keys2-0
+579 keys2-1
+659 keys2-2
+710 boss2-3
+986 loot2-3
+1035 reveal2
+1041 evac2-3
+1119 win2
+1119 BOTH CLEARED AND RELOADED

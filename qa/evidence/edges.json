@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "script": "edge_test.lua",
+  "result": "PASS",
+  "duration_ms": 3351,
+  "frames_completed": 186,
+  "phases": {
+    "load": {
+      "result": "PASS",
+      "errors": []
+    },
+    "init": {
+      "result": "PASS",
+      "errors": []
+    },
+    "run": {
+      "result": "PASS",
+      "errors": []
+    },
+    "scene": {
+      "result": "PASS",
+      "errors": [],
+      "node_count": 28,
+      "component_count": 21,
+      "scene_exists": true
+    }
+  },
+  "state_snapshots": [
+    {
+      "frame": 1,
+      "phase": "init",
+      "nodes": 0,
+      "components": 0,
+      "hash": 0,
+      "frame_time_ms": 152.94549560546875
+    },
+    {
+      "frame": 10,
+      "phase": "run",
+      "nodes": 0,
+      "components": 0,
+      "hash": 0,
+      "frame_time_ms": 17.000499725341797
+    },
+    {
+      "frame": 93,
+      "phase": "run",
+      "nodes": 28,
+      "components": 21,
+      "hash": 72061687,
+      "frame_time_ms": 16.602100372314453
+    },
+    {
+      "frame": 186,
+      "phase": "run",
+      "nodes": 28,
+      "components": 21,
+      "hash": 72061687,
+      "frame_time_ms": 16.697999954223633
+    }
+  ],
+  "scene_stalled": false,
+  "max_frame_time_ms": 53.75899887084961,
+  "update_defined": false,
+  "component_census": {
+    "Octree": 1,
+    "Zone": 1,
+    "Camera": 1,
+    "Light": 1,
+    "CustomGeometry": 17
+  },
+  "test_result": "NOT_RUN",
+  "test_assertions": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0
+  },
+  "test_issues": [],
+  "missing_resources": [],
+  "missing_engine_resources": [],
+  "summary": {
+    "lua_errors": 0,
+    "resource_errors": 0,
+    "engine_errors": 0,
+    "total_errors": 0
+  }
+}

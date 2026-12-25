@@ -1,4 +1,6 @@
 # Build artifacts & runtime state
+/wushen_v1_*.json
+/ws_demo_qa_*.json
 .build/
 dist/
 .cli/

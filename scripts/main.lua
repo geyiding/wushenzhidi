@@ -1,13 +1,18 @@
--- 无神之地：空项目入口
--- 这里保留最小可运行入口，后续玩法从此文件扩展。
-
-local PROJECT_NAME = "无神之地"
+local Game = require("game.Game")
+local app
 
 function Start()
-    graphics.windowTitle = PROJECT_NAME
-    print("=== " .. PROJECT_NAME .. " project started ===")
+    graphics.windowTitle = "无神之地"
+    app = Game.start()
+    SubscribeToEvent("Update", "HandleUpdate")
+    SubscribeToEvent("InputFocus", "HandleFocus")
+    SubscribeToEvent(app.vg, "NanoVGRender", "DrawGame")
 end
 
+function HandleUpdate(_, data) Game.update(app, data["TimeStep"]:GetFloat()) end
+function HandleFocus(_, data) Game.focus(app, data["Focus"]:GetBool()) end
+function DrawGame() Game.render(app) end
+
 function Stop()
-    print("=== " .. PROJECT_NAME .. " project stopped ===")
+    if app then Game.stop(app) end
 end
