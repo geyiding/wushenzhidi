@@ -1,7 +1,31 @@
 local M=require('game.Mesh')
 local A={}
 local steel,ink,silver,white,orange,cyan,eye=0x46556a,0x152033,0x889da9,0xeee9d6,0xfa8125,0x42f5ff,0xe0ffff
+function A.device(root,mat,kind)
+ local s=M.new(root,kind);local c=kind=='cache' and 0xf17cff or kind=='escort' and cyan or orange
+ if kind=='hive' then
+  s:loft(0,0,0,8,0x773152,{{0,1.45},{.56,1.2},{1.67,.68},{2.27,.28}})
+  for i=1,8 do local x,z=math.sin(i*.785),math.cos(i*.785);s:orb(x,.68,z,.32,.49,.31,0xff8546,6) end
+  s:orb(0,2,0,.6,.71,.6,0xffce39,7)
+ elseif kind=='relay' then
+  s:disc(0,0,0,1.2,.5,steel,8);s:disc(0,.51,0,.81,1.82,ink,8);s:disc(0,2.33,0,1,.14,orange,8)
+  for i=1,4 do s:disc(0,.52+i*.32,0,.86,.09,0xff4b67,8) end
+  s:orb(0,2.8,0,.44,.55,.44,cyan,8)
+ else
+  local len=kind=='cache' and 1.1 or 2.8
+  s:box(0,.56,0,1.56,.87,len,ink);s:box(0,.93,0,1.53,.32,len*.94,silver)
+  s:box(0,1.11,0,1.39,.09,len*.57,steel);s:box(0,1.16,0,.76,.09,.38,c)
+  for _,x in ipairs({-1,1}) do
+   s:box(x*.57,.72,0,.14,.93,len+.05,steel);s:box(x*.57,1.21,0,.12,.05,len,c)
+   if kind~='cache' then
+    s:box(x*.94,.55,0,.42,.6,2.69,steel);s:box(x*.94,.55,-1.36,.31,.35,.1,c);s:box(0,1,1,1.12,.71,.8,0x256682)
+   end
+  end
+ end
+ return s:finish(mat)
+end
 function A.actor(root,mat,kind)
+ if kind=='hive' or kind=='relay' or kind=='convoy' then return {body=A.device(root,mat,kind)} end
  local body=root:CreateChild(kind);local s=M.new(body,'Shell');local legs={}
  if kind=='hunter' then
   s:orb(0,1.03,0,.399,.44,.30,ink)

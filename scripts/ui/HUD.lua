@@ -49,14 +49,23 @@ local function effects(g)
   local x,y=point(o.x,o.z,1.07);D.glow(x,y,39,c,120+42*sin(t*4));D.fade(x-4,y-70,8,65,c,0,160,true);D.fade(x-1,y-87,2,78,c,0,249,true)
   D.diamond(x,y-42+3*sin(t*5),6,ink,224,c);D.diamond(x,y-42+3*sin(t*5),3,c)
  end
- if g.phase=='keys' then for _,v in ipairs(g.keys) do if not v.got then beacon(v,gold) end end
+ if not g.cache.got then beacon(g.cache,0xe693ff) end
+ for _,v in ipairs(g.map.hazards) do ring(v[1],v[2],v[3],g.map.region==3 and 0xafff43 or red,178,22) end
+ if g.phase=='keys' then
+  if g.mode=='escort' then ring(g.car.x,g.car.z,4,ice,225,38) end
+  if g.car or g.mode=='hive' or g.mode=='final' then beacon(E.goal(g),gold) end
+  for i,v in ipairs(g.keys) do if E.visible(g,i) then beacon(v,gold)
+   if g.mode=='cold' or g.mode=='link' or g.mode=='vent' then ring(v.x,v.z,3,gold,226) end
+  end end
  elseif g.phase=='loot' then beacon(g.loot,0xef9aff);ring(g.loot.x,g.loot.z,1.36,gold,233)
  elseif g.phase=='evac' then
-  ring(0,-7,2.25,ice,245,68);ring(0,-7,2.1*((t*.9)%1),ice,165);beacon(g.escape,ice)
+  ring(g.escape.x,g.escape.z,2.25,ice,245,68);ring(g.escape.x,g.escape.z,2.1*((t*.9)%1),ice,165);beacon(g.escape,ice)
  end
  local px,py=point(g.p.x,g.p.z,2.46)
  D.poly({px-7,py-6,px,py-3,px+7,py-6,px,py+3},ice,252,ink,1.2)
  local goal=E.goal(g);local w,h=D.w,D.h;local x,y=point(goal.x,goal.z,.74)
+ local angle=W.yaw*pi/180;local vx,vz=goal.x-g.p.x,goal.z-g.p.z
+ if vx*sin(angle)+vz*cos(angle)<-13 then x=w/2+(vx*cos(angle)-vz*sin(angle))*55;y=h/2-(vx*sin(angle)+vz*cos(angle))*44 end
  if x<30 or x>w-30 or y<102 or y>h-103 then
   local dx,dy=x-w/2,y-h/2;local k=math.min((w/2-29)/math.max(1,math.abs(dx)),(h/2-114)/math.max(1,math.abs(dy)));x=w/2+dx*k;y=h/2+dy*k
   local a=math.atan(dy,dx);local c=g.phase=='evac' and ice or gold;D.circle(x,y,17,ink,201)
@@ -68,18 +77,21 @@ local function radar(g,x,y,r)
  D.line(x-r,y,x+r,y,gray,75);D.line(x,y-r,x,y+r,gray,75)
  local a=W.yaw*pi/180
  local function mark(v,c,k)
-  local dx=(v.x*cos(a)-v.z*sin(a))*r/17;local dy=-(v.z*cos(a)+v.x*sin(a))*r/17
+  local dx=(v.x*cos(a)-v.z*sin(a))*r/math.sqrt(g.map.X^2+g.map.Z^2);local dy=-(v.z*cos(a)+v.x*sin(a))*r/math.sqrt(g.map.X^2+g.map.Z^2)
   if k then D.diamond(x+dx,y+dy,k,c) else D.circle(x+dx,y+dy,2.55,c) end
  end
+ for _,v in ipairs(g.map.pillars) do mark({x=v[1],z=v[2]},0x668091,1.65) end
+ if not g.cache.got then mark(g.cache,0xe18aff,4) end
  for _,v in ipairs(g.foes) do mark(v,red) end
- if g.phase=='keys' then for _,v in ipairs(g.keys) do if not v.got then mark(v,gold,4.3) end end else mark(E.goal(g),g.phase=='evac' and ice or gold,5) end
+ for i,v in ipairs(g.keys) do if E.visible(g,i) then mark(v,gold,4.3) end end
+ mark(E.goal(g),g.phase=='evac' and ice or gold,5)
  mark(g.p,0x6dffae,4.5)
 end
 function H.draw(a)
  local g=a.run;local p=g.p;local v,w,h=D.tall,D.w,D.h;local t=g.elapsed
  effects(g);a.pool:Render(D.vg)
  if g.hurt>0 then D.fade(0,0,w,70,red,g.hurt*500,0,true);D.fade(0,h-70,w,70,red,0,g.hurt*500,true) end
- local goal=({keys='收集秘钥   '..g.count..' / 3',boss='击败守卫',loot='拾取秘宝',evac='返回降落点'})[g.phase] or '远征结束'
+ local goal=E.label(g)
  D.box(14,14,v and 178 or 208,70);D.line(24,14,86,14,gold,255,2.7);D.diamond(33,36,6,gold)
  T(goal,48,35,17,gold,'left',true);T(g.map.name..'    击毁 '..g.kills,28,62,14,white,'left')
  radar(g,w-(v and 56 or 78),v and 56 or 76,v and 41 or 58)
@@ -88,15 +100,22 @@ function H.draw(a)
   local y=v and 117 or 36;local bw=v and 252 or 340;D.box(w/2-bw/2,y-18,bw,49);T(g.map.boss,w/2,y-4,16,white,nil,true);D.bar(w/2-bw/2+13,y+10,bw-26,12,g.boss.hp/g.boss.max,red)
  end
  local yy=v and 172 or 90
- local msg=g.message>0 and g.notice or g.phase=='evac' and (g.exitTime>0 and '正在撤离' or '进入蓝圈，守住两秒') or t<5.5 and g.count==0 and ((v or a.touch) and '拖动左侧移动，自动开火' or 'WASD 移动    自动开火    靠近金色秘钥')
+ local msg=g.message>0 and g.notice or g.phase=='evac' and (g.exitTime>0 and '正在撤离' or '进入蓝圈，守住撤离点') or t<5.5 and (g.id==1 and ((v or a.touch) and '拖动左侧移动，自动开火' or 'WASD 移动    自动开火    靠近金色秘钥') or g.map.hint)
+ if g.timer then msg=string.format('核心熔毁倒计时   %.1f 秒',g.timer)
+ elseif g.jammed then msg='信号干扰，消灭圈内敌人'
+ elseif g.progress>0 then msg='正在连接   '..math.floor(g.progress*100)..'%'
+ elseif g.cold>6 then msg=g.cold>10 and '低温损伤，返回热井' or '积寒 '..math.floor(g.cold*10)..'%    靠近热井取暖'
+ elseif g.phase=='keys' and g.mode=='vent' and g.pulse>0 then msg='等待脉冲冷却，在金圈内释放'
+ elseif g.phase=='keys' and g.mode=='escort' and (p.x-g.car.x)^2+(p.z-g.car.z)^2>=16 then msg='靠近勘探车，继续护送' end
+ if g.cache.got then T('已找到档案',24,100,14,0xf2afff,'left',true) end
  if msg then local bw=math.min(w-34,utf8.len(msg)*15+36);D.box(w/2-bw/2,yy,bw,33,ink,0x6b7e87,193);T(msg,w/2,yy+16,15,white) end
- if g.exitTime>0 then D.bar(w/2-94,yy+37,188,10,g.exitTime/2,ice) end
+ if g.exitTime>0 then D.bar(w/2-94,yy+37,188,10,g.exitTime/g.stats.wait,ice) end
  local y=h-80;local bw=v and 205 or 234;D.box(13,y,bw,66);D.img('pilot.jpg',19,y+6,54,54);D.line(24,y,80,y,gold,255,2.5)
- local bar=bw-77;D.bar(80,y+12,bar,19,p.shield/p.maxShield,0x23b8da);D.bar(80,y+35,bar,19,p.hp/100,0xe15038)
+ local bar=bw-77;D.bar(80,y+12,bar,19,p.shield/p.maxShield,0x23b8da);D.bar(80,y+35,bar,19,p.hp/g.stats.hp,0xe15038)
  T('护盾  '..math.floor(p.shield),88,y+21,13,white,'left',true);T('生命  '..math.ceil(p.hp),88,y+44,13,white,'left',true)
- local ww=v and 135 or 185;D.box(w-ww-13,y,ww,66);T('脉冲步枪',w-ww+2,y+17,15,gray,'left',true)
- T(g.reload>0 and '换弹中' or (g.ammo..' / 24'),w-ww+2,y+42,20,gold,'left',true)
- D.bar(w-ww/2+12,y+37,ww/2-36,12,g.reload>0 and 1-g.reload/1.25 or g.ammo/24,ice)
+ local ww=v and 135 or 185;D.box(w-ww-13,y,ww,66);T(g.stats.weapon,w-ww+2,y+17,15,gray,'left',true)
+ T(g.reload>0 and '换弹中' or (g.ammo..' / '..g.stats.mag),w-ww+2,y+42,20,gold,'left',true)
+ D.bar(w-ww/2+12,y+37,ww/2-36,12,g.reload>0 and 1-g.reload/1.25 or g.ammo/g.stats.mag,ice)
  local function skill(id,tx,label,x,y,cd,c)
   D.hit(id,x-36,y-34,72,68);D.box(x-34,y-31,68,62,ink,cd>0 and 0x798798 or c,234,12)
   if cd>0 then T(string.format('%.1f',cd),x,y-10,18,gray) elseif id=='dash' then

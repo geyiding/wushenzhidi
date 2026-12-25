@@ -7,9 +7,10 @@ local Menu=require('ui.Menus')
 local HUD=require('ui.HUD')
 local Numbers=require('ui.NumberFont')
 local Loot=require('ui.LootReveal')
+local C=require('game.Career')
 local Game={}
 local function change(a,screen)
- a.screen=screen;a.joy=nil;a.lock=.16;a.dash=nil;a.pulse=nil;D.buttons={}
+ a.screen=screen;a.offer=nil;a.flash=nil;a.reading=nil;a.joy=nil;a.lock=.16;a.dash=nil;a.pulse=nil;D.buttons={}
 end
 local function persist(a)
  a.error=not Save.write(a.save)
@@ -18,40 +19,65 @@ function Game.start(prefix)
  local a={time=0,screen='title',lock=0,id=1,save=Save.load(prefix),held={},loot=Loot.New(),vg=nvgCreate(1)}
  D.init(a.vg);D.size();Numbers.Configure({assetBasePath='ui/number_fonts'})
  Loot.Configure({fontFace='sans',promptBottomOffset=37});input.mouseVisible=true;S.open();S.enabled=a.save.sound
+ a.id=C.next(a.save);a.region=E.planets[a.id].region
  return a
 end
 local function launch(a)
- if a.id==2 and a.save.sun==0 then return end
+ if not C.open(a.save,a.id) then return end
  W.close();a.run=E.new(a.id,a.save);a.pool=Numbers.CreateFloatPool(42);a.loading=coroutine.create(function() W.open(a.run) end);a.progress=0;change(a,'landing')
 end
 local function settle(a)
  local g=a.run
- if g.phase=='win' then
-  local k=g.map.icon;local n=a.save[k];a.save[k]=n+1;a.save.kills=a.save.kills+g.kills
-  a.bonus=n>0 and ('已入库  ·  共 '..(n+1)..' 件') or k=='sun' and '步枪伤害 +4  ·  霜裂冰原已开放' or '护盾上限 +20  ·  双星探索完成'
-  persist(a)
- end
+ a.reward=C.reward(a.save,g);if a.reward then persist(a) end
  change(a,g.phase);a.lock=.52
 end
+local rooms={map=true,shop=true,gear=true,ship=true,skills=true,board=true,vault=true}
 function Game.action(a,key)
  if not key or a.lock>0 then return end
  local s=a.screen
  if a.loot:IsActive() then a.loot:Tap();a.lock=.17;return end
- if key=='primary' then key=({title='map',map='launch',pause='resume',guide='home',win='next',lost='launch',confirm='pause'})[s]
- elseif key=='back' then key=({play='pause',pause='resume',guide='home',confirm='pause',map='home',win='next',lost='map'})[s] end
+ if a.reading then
+  if key=='back' or key=='primary' or key=='close' then a.reading=nil;a.lock=.18;D.buttons={} end
+  return
+ end
+ if a.offer then
+  if key=='ok' then
+   local ok,msg=C.trade(a.save,a.offer.action,a.offer.idx);if ok then persist(a) end
+   a.flash=msg;a.untilTime=a.time+1.8
+  elseif key~='back' and key~='cancel' then return end
+  a.offer=nil;a.lock=.21;D.buttons={};S.play('ui_click');return
+ end
+ if key=='primary' then key=({title='camp',camp='map',map='launch',pause='resume',guide='home',win='next',lost='launch',confirm='pause',ending='camp'})[s]
+ elseif key=='back' then key=({play='pause',pause='resume',guide='home',confirm='pause',camp='home',win='next',lost='camp',ending='camp'})[s] or (rooms[s] and 'camp') end
  if not key then return end
  if key=='dash' or key=='pulse' then if s=='play' then a[key]=true end;return end
  S.play('ui_click')
+ local act,num=key:match('^(%a+)(%d+)$');local i=tonumber(num)
  if key=='sound' then a.save.sound=not a.save.sound;S.enabled=a.save.sound;if not S.enabled then S.stop() end;persist(a);a.lock=.15
- elseif key=='planet1' or key=='planet2' then a.id=key=='planet1' and 1 or 2
- elseif key=='map' or key=='home' or key=='next' then
-  if key=='next' and a.id==1 then a.id=2 end
-  W.close();a.run=nil;change(a,key=='home' and 'title' or 'map')
+ elseif act=='read' and s=='vault' and a.save['box'..i]==1 then a.reading=i;D.buttons={};a.lock=.17
+ elseif act=='site' and E.planets[i] then a.id=i;a.region=E.planets[i].region;a.lock=.1
+ elseif act=='region' then a.region=i;a.lock=.1
+ elseif act=='visit' then a.id=i;a.region=E.planets[i].region;change(a,'map')
+ elseif key=='next' and a.reward and a.reward.ending then change(a,'ending')
+ elseif key=='camp' or key=='home' or key=='next' then
+  W.close();a.run=nil;a.reward=nil;a.id=C.next(a.save);a.region=E.planets[a.id].region;change(a,key=='home' and 'title' or 'camp')
+ elseif rooms[key] then
+  if key=='board' then for n=1,10 do if C.done(a.save,n) and a.save['paid'..n]==0 then a.region=E.planets[n].region;break end end end
+  if key=='shop' and s~='vault' then for n=1,5 do if C.done(a.save,n*2-1) and a.save['buy'..n]==0 then a.region=n;break end end end
+  change(a,key)
  elseif key=='guide' then change(a,'guide')
- elseif key=='launch' then launch(a)
+ elseif key=='launch' and (s=='map' or s=='lost') then launch(a)
  elseif key=='pause' then S.stop();change(a,'pause')
  elseif key=='resume' then change(a,'play')
- elseif key=='ask' then change(a,'confirm') end
+ elseif key=='ask' then change(a,'confirm')
+ elseif act and rooms[s] then
+  local q,msg=C.quote(a.save,act,i)
+  if q and not q.error and (act=='equip' or act=='claim') then
+   local ok,info=C.trade(a.save,act,i);if ok then persist(a) end;a.flash=info;a.untilTime=a.time+1.5
+  elseif q and not q.error then q.action=act;q.idx=i;a.offer=q
+  else a.flash=msg or q.error;a.untilTime=a.time+1.65 end
+  a.lock=.18;D.buttons={}
+ end
 end
 function Game.pointer(a,id,x,y,press)
  if press then
@@ -78,7 +104,7 @@ local function poll(a)
  local key=function(k) return input:GetKeyPress(k) end
  if key(KEY_ESCAPE) or key(KEY_P) then Game.action(a,'back')
  elseif key(KEY_RETURN) then Game.action(a,'primary')
- elseif a.screen=='map' and (key(KEY_LEFT) or key(KEY_RIGHT)) then Game.action(a,a.id==1 and 'planet2' or 'planet1')
+ elseif a.screen=='map' and (key(KEY_LEFT) or key(KEY_RIGHT)) then Game.action(a,'site'..((a.id+(key(KEY_LEFT) and 8 or 0))%10+1))
  elseif key(KEY_SPACE) or key(KEY_LSHIFT) then Game.action(a,a.screen=='play' and 'dash' or 'primary')
  elseif key(KEY_E) then Game.action(a,'pulse') end
  local function heldKey(l,r) return (input:GetKeyDown(l) or input:GetKeyDown(r)) and 1 or 0 end
@@ -112,7 +138,7 @@ function Game.update(a,dt,cmd)
  end
  g.events={}
  if g.reveal then
-  change(a,'loot');a.loot:Play({tier=g.id==1 and 4 or 3,image='art/'..g.map.icon..'.png',name=g.map.loot,ribbon='发现秘宝',note='返回降落点，撤离后入库'},function() g.reveal=false;change(a,a.background and 'pause' or 'play') end)
+  change(a,'loot');a.loot:Play({tier=g.id==1 and 4 or 3,image='art/'..g.map.icon..'.png',name=g.map.loot,ribbon='发现秘宝',note='前往蓝色撤离点，安全带回秘宝'},function() g.reveal=false;change(a,a.background and 'pause' or 'play') end)
  elseif g.phase=='win' or g.phase=='lost' then settle(a) end
 end
 function Game.render(a)

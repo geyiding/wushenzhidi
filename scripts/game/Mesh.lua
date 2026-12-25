@@ -62,10 +62,11 @@ function M.material()
 end
 function M.floor(root,file)
  local m=Material:new();m:SetTechnique(0,cache:GetResource('Technique','Techniques/Diff.xml'));m.cullMode=CULL_NONE
- m:SetTexture(TU_DIFFUSE,cache:GetResource('Texture2D','art/'..file..'.jpg'));m:SetShaderParameter('MatDiffColor',Variant(file=='amber' and Color(1.24,.91,.72,1) or Color(.91,1.18,1.36,1)))
+ m:SetTexture(TU_DIFFUSE,cache:GetResource('Texture2D','art/'..file..'.jpg'));m:SetShaderParameter('MatDiffColor',Variant(file=='amber' and Color(1.24,.91,.72,1) or Color(1.14,1.21,1.31,1)))
+ local size=file=='amber' and 56 or 86;local repeatSize=size/(file=='amber' and 48 or 64)
  local obj=M.new(root,'Ground');local g=obj.g
  for _,q in ipairs({{0,0},{1,1},{0,1},{0,0},{1,0},{1,1}}) do
-  g:DefineVertex(Vector3((q[1]-.5)*56,0,(.5-q[2])*56));g:DefineNormal(Vector3(0,1,0));g:DefineTexCoord(Vector2(q[1]*56/48-1/12,q[2]*56/48-1/12))
+  g:DefineVertex(Vector3((q[1]-.5)*size,0,(.5-q[2])*size));g:DefineNormal(Vector3(0,1,0));g:DefineTexCoord(Vector2(q[1]*repeatSize-(repeatSize-1)/2,q[2]*repeatSize-(repeatSize-1)/2))
  end
  obj:finish(m,false)
 end

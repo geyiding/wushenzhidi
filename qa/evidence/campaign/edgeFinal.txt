@@ -1,0 +1,3 @@
+[2026-12-25 14_51_13_992][4][Script] CAMPAIGN cap, funds, skill, timeout and reward checks passed
+[2026-12-25 14_51_15_385][82][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-25 14_51_16_955][175][Script] WSQA death, retry, corrupt slot fallback passed
