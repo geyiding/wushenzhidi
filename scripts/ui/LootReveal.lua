@@ -808,7 +808,9 @@ function M:Draw(vg, x, y, w, h)
     nvgFillPaint(vg, nvgRadialGradient(vg, 0, size * 0.52, 2, size * 0.56,
         rgba(glow, 175 * closeK), rgba(glow, 0)))
     nvgFill(vg)
-    if info.image and info.image ~= "" then
+    if info.drawObject then
+        info.drawObject(size)
+    elseif info.image and info.image ~= "" then
         defaultDrawImage(vg, info.image, 0, 0, size, size, closeK, info.tint)
     end
     nvgRestore(vg)

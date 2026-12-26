@@ -1,0 +1,86 @@
+[2026-12-26 14_44_33_196][33][Script] CAMPAIGN 30 map 1 keys
+[2026-12-26 14_44_45_537][758][Script] CAMPAIGN 2343 map 1 boss
+[2026-12-26 14_44_48_519][934][Script] CAMPAIGN 2943 map 1 loot
+[2026-12-26 14_44_49_212][975][Script] CAMPAIGN 2990 map 1 evac
+[2026-12-26 14_44_50_942][1078][Script] CAMPAIGN WIN 1 t=215 hp=100 kills=26 saved
+[2026-12-26 14_44_52_223][1149][Script] CAMPAIGN 3399 map 2 keys
+[2026-12-26 14_44_59_607][1579][Script] CAMPAIGN 4760 map 2 evac
+[2026-12-26 14_45_01_503][1691][Script] CAMPAIGN WIN 2 t=113 hp=100 kills=17 saved
+[2026-12-26 14_45_02_778][1758][Script] CAMPAIGN 5209 map 3 keys
+[2026-12-26 14_45_10_405][2205][Script] CAMPAIGN 6680 map 3 boss
+[2026-12-26 14_45_12_678][2340][Script] CAMPAIGN 7148 map 3 loot
+[2026-12-26 14_45_13_351][2380][Script] CAMPAIGN 7192 map 3 evac
+[2026-12-26 14_45_14_376][2441][Script] CAMPAIGN WIN 3 t=142 hp=48 kills=21 saved
+[2026-12-26 14_45_15_665][2512][Script] CAMPAIGN 7462 map 4 keys
+[2026-12-26 14_45_26_455][3144][Script] CAMPAIGN 9522 map 4 evac
+[2026-12-26 14_45_28_466][3260][Script] CAMPAIGN WIN 4 t=160 hp=100 kills=24 saved
+[2026-12-26 14_45_30_205][3339][Script] CAMPAIGN 9991 map 5 keys
+[2026-12-26 14_45_46_221][4255][Script] CAMPAIGN 12896 map 5 evac
+[2026-12-26 14_45_49_412][4439][Script] CAMPAIGN WIN 5 t=229 hp=100 kills=50 saved
+[2026-12-26 14_45_50_703][4511][Script] CAMPAIGN 13570 map 6 keys
+[2026-12-26 14_46_04_624][5333][Script] CAMPAIGN 16184 map 6 evac
+[2026-12-26 14_46_06_158][5424][Script] CAMPAIGN WIN 6 t=191 hp=100 kills=32 saved
+[2026-12-26 14_46_07_151][5478][Script] CAMPAIGN 16556 map 7 keys
+[2026-12-26 14_46_14_568][5917][Script] CAMPAIGN 18031 map 7 boss
+[2026-12-26 14_46_16_839][6052][Script] CAMPAIGN 18496 map 7 loot
+[2026-12-26 14_46_17_539][6093][Script] CAMPAIGN 18545 map 7 evac
+[2026-12-26 14_46_20_187][6250][Script] CAMPAIGN WIN 7 t=164 hp=70 kills=24 saved
+[2026-12-26 14_46_21_251][6308][Script] CAMPAIGN 19139 map 8 loot
+[2026-12-26 14_46_28_114][6714][Script] CAMPAIGN 20363 map 8 evac
+[2026-12-26 14_46_32_044][6944][Script] CAMPAIGN WIN 8 t=129 hp=100 kills=20 saved
+[2026-12-26 14_46_33_045][6998][Script] CAMPAIGN 21179 map 9 boss
+[2026-12-26 14_46_40_140][7412][Script] CAMPAIGN 22537 map 9 keys
+[2026-12-26 14_46_43_314][7600][Script] CAMPAIGN 23198 map 9 boss
+[2026-12-26 14_46_44_583][7675][Script] CAMPAIGN 23464 map 9 loot
+[2026-12-26 14_46_45_255][7715][Script] CAMPAIGN 23509 map 9 evac
+[2026-12-26 14_46_47_190][7829][Script] CAMPAIGN WIN 9 t=178 hp=90 kills=24 saved
+[2026-12-26 14_46_48_308][7890][Script] CAMPAIGN 23964 map 10 keys
+[2026-12-26 14_47_00_365][8603][Script] CAMPAIGN 26211 map 10 evac
+[2026-12-26 14_47_03_649][8795][Script] CAMPAIGN WIN 10 t=188 hp=100 kills=29 saved
+[2026-12-26 14_47_06_720][8976][Script] CAMPAIGN all archive entries and regional shops checked
+[2026-12-26 14_47_06_771][8979][Script] CAMPAIGN 27021 ALL 10 SITES 25 ITEMS 5 SETS RELOADED
+[2026-12-26 14_39_38_965][378][Script] FOREST lock t=23 caches=0 spores=0 kills=2
+[2026-12-26 14_39_39_133][388][Script] FOREST plate 2 t=24 caches=0 spores=0 kills=2
+[2026-12-26 14_39_39_435][406][Script] FOREST plate 3 t=25 caches=0 spores=0 kills=2
+[2026-12-26 14_39_39_753][425][Script] FOREST plate 1 t=26 caches=0 spores=0 kills=2
+[2026-12-26 14_39_39_854][431][Script] FOREST 蓝萤行囊 t=26 caches=1 spores=0 kills=2
+[2026-12-26 14_39_45_531][767][Script] FOREST spore t=49 caches=1 spores=1 kills=3
+[2026-12-26 14_39_47_564][887][Script] FOREST lock t=56 caches=1 spores=1 kills=6
+[2026-12-26 14_39_47_734][897][Script] FOREST plate 1 t=57 caches=1 spores=1 kills=6
+[2026-12-26 14_39_48_038][915][Script] FOREST plate 2 t=58 caches=1 spores=1 kills=6
+[2026-12-26 14_39_48_358][934][Script] FOREST plate 3 t=60 caches=1 spores=1 kills=6
+[2026-12-26 14_39_48_458][940][Script] FOREST 树洞遗物 t=60 caches=2 spores=1 kills=6
+[2026-12-26 14_39_52_206][1161][Script] FOREST 沉船 t=75 caches=2 spores=1 kills=11
+[2026-12-26 14_39_55_336][1347][Script] FOREST 沉船航志 t=87 caches=3 spores=1 kills=13
+[2026-12-26 14_40_02_272][1757][Script] FOREST spore t=114 caches=3 spores=2 kills=17
+[2026-12-26 14_40_04_904][1913][Script] FOREST 月瀑封匣 t=124 caches=4 spores=2 kills=19
+[2026-12-26 14_40_09_967][2213][Script] FOREST 北岭 t=144 caches=4 spores=2 kills=19
+[2026-12-26 14_40_12_531][2363][Script] FOREST lock t=154 caches=4 spores=2 kills=19
+[2026-12-26 14_40_12_733][2375][Script] FOREST plate 2 t=155 caches=4 spores=2 kills=19
+[2026-12-26 14_40_12_835][2381][Script] FOREST 花粉样本 t=155 caches=5 spores=2 kills=19
+[2026-12-26 14_40_19_044][2744][Script] FOREST spore t=179 caches=5 spores=3 kills=22
+[2026-12-26 14_40_24_712][3076][Script] FOREST 蜂王宝库 t=201 caches=6 spores=3 kills=26
+[2026-12-26 14_40_29_815][3372][Script] FOREST 高地 t=220 caches=6 spores=3 kills=28
+[2026-12-26 14_40_36_315][3755][Script] FOREST 赤伞矿脉 t=246 caches=7 spores=3 kills=35
+[2026-12-26 14_40_40_713][4014][Script] FOREST spore t=263 caches=7 spores=4 kills=39
+[2026-12-26 14_40_46_454][4348][Script] FOREST 渡口封匣 t=285 caches=8 spores=4 kills=44
+[2026-12-26 14_40_55_347][4866][Script] FOREST 湖心 t=319 caches=8 spores=4 kills=49
+[2026-12-26 14_40_55_694][4886][Script] FOREST spore t=320 caches=8 spores=5 kills=49
+[2026-12-26 14_40_56_367][4926][Script] FOREST seed t=320 caches=8 spores=5 kills=49
+[2026-12-26 14_40_59_919][5136][Script] FOREST evac t=334 caches=8 spores=5 kills=52
+[2026-12-26 14_40_59_919][5136][Script] FOREST ALL 8 CACHES, 5 SPORES, 5 STATIONS, SEED, EXTRACTION AND SAVE RELOAD PASSED
+[2026-12-26 14_42_45_175][4][Script] CAMPAIGN cap, funds, skill, timeout and reward checks passed
+[2026-12-26 14_42_46_812][87][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 14_42_48_797][191][Script] WSQA death, retry, corrupt slot fallback passed
+[2026-12-26 14_41_39_549][67][Script] FOREST survey input and travel passed
+[2026-12-26 14_47_56_781][56][Script] ROUTES 1 entry/warp/abandon passed
+[2026-12-26 14_47_57_695][105][Script] ROUTES 2 entry/warp/abandon passed
+[2026-12-26 14_47_58_660][154][Script] ROUTES 3 entry/warp/abandon passed
+[2026-12-26 14_47_59_578][203][Script] ROUTES 4 entry/warp/abandon passed
+[2026-12-26 14_48_00_984][276][Script] ROUTES 5 entry/warp/abandon passed
+[2026-12-26 14_48_01_931][326][Script] ROUTES 6 entry/warp/abandon passed
+[2026-12-26 14_48_02_864][375][Script] ROUTES 7 entry/warp/abandon passed
+[2026-12-26 14_48_03_807][424][Script] ROUTES 8 entry/warp/abandon passed
+[2026-12-26 14_48_04_721][473][Script] ROUTES 9 entry/warp/abandon passed
+[2026-12-26 14_48_05_635][522][Script] ROUTES 10 entry/warp/abandon passed
+[2026-12-26 14_48_05_635][522][Script] ROUTES all 10 loading cycles complete

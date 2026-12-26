@@ -1,0 +1,36 @@
+[2026-12-26 15_05_28_733][352][Script] HAUL 1 field search / return / cargo-only extraction / reload passed
+[2026-12-26 15_05_29_155][377][Script] HAUL single sale / cancellation / double tap / discovery passed
+[2026-12-26 15_05_30_453][454][Script] HAUL all purchases, equipment and saves passed
+[2026-12-26 15_05_14_644][4][Script] CAMPAIGN cap, funds, skill, timeout and reward checks passed
+[2026-12-26 15_05_16_256][89][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 15_05_18_286][197][Script] WSQA death, retry, corrupt slot fallback passed
+[2026-12-26 15_03_46_217][393][Script] FOREST lock t=23 caches=0 spores=0 kills=2
+[2026-12-26 15_03_46_385][403][Script] FOREST plate 2 t=24 caches=0 spores=0 kills=2
+[2026-12-26 15_03_46_689][421][Script] FOREST plate 3 t=25 caches=0 spores=0 kills=2
+[2026-12-26 15_03_47_008][440][Script] FOREST plate 1 t=26 caches=0 spores=0 kills=2
+[2026-12-26 15_03_47_110][446][Script] FOREST 蓝萤行囊 t=26 caches=1 spores=0 kills=2
+[2026-12-26 15_03_52_793][782][Script] FOREST spore t=49 caches=1 spores=1 kills=3
+[2026-12-26 15_03_54_823][902][Script] FOREST lock t=56 caches=1 spores=1 kills=6
+[2026-12-26 15_03_54_994][912][Script] FOREST plate 1 t=57 caches=1 spores=1 kills=6
+[2026-12-26 15_03_55_297][930][Script] FOREST plate 2 t=58 caches=1 spores=1 kills=6
+[2026-12-26 15_03_55_616][949][Script] FOREST plate 3 t=60 caches=1 spores=1 kills=6
+[2026-12-26 15_03_55_717][955][Script] FOREST 树洞遗物 t=60 caches=2 spores=1 kills=6
+[2026-12-26 15_03_59_491][1176][Script] FOREST 沉船 t=75 caches=2 spores=1 kills=11
+[2026-12-26 15_04_02_621][1362][Script] FOREST 沉船航志 t=87 caches=3 spores=1 kills=13
+[2026-12-26 15_04_09_545][1772][Script] FOREST spore t=114 caches=3 spores=2 kills=17
+[2026-12-26 15_04_12_171][1928][Script] FOREST 月瀑封匣 t=124 caches=4 spores=2 kills=19
+[2026-12-26 15_04_17_220][2228][Script] FOREST 北岭 t=144 caches=4 spores=2 kills=19
+[2026-12-26 15_04_19_791][2378][Script] FOREST lock t=154 caches=4 spores=2 kills=19
+[2026-12-26 15_04_20_002][2390][Script] FOREST plate 2 t=155 caches=4 spores=2 kills=19
+[2026-12-26 15_04_20_104][2396][Script] FOREST 花粉样本 t=155 caches=5 spores=2 kills=19
+[2026-12-26 15_04_26_289][2759][Script] FOREST spore t=179 caches=5 spores=3 kills=22
+[2026-12-26 15_04_32_609][3130][Script] FOREST 蜂王宝库 t=201 caches=6 spores=3 kills=26
+[2026-12-26 15_04_37_656][3426][Script] FOREST 高地 t=220 caches=6 spores=3 kills=28
+[2026-12-26 15_04_44_132][3809][Script] FOREST 赤伞矿脉 t=246 caches=7 spores=3 kills=35
+[2026-12-26 15_04_48_539][4068][Script] FOREST spore t=263 caches=7 spores=4 kills=39
+[2026-12-26 15_04_54_196][4402][Script] FOREST 渡口封匣 t=285 caches=8 spores=4 kills=44
+[2026-12-26 15_05_02_961][4920][Script] FOREST 湖心 t=319 caches=8 spores=4 kills=49
+[2026-12-26 15_05_03_309][4940][Script] FOREST spore t=320 caches=8 spores=5 kills=49
+[2026-12-26 15_05_03_984][4980][Script] FOREST seed t=320 caches=8 spores=5 kills=49
+[2026-12-26 15_05_07_533][5190][Script] FOREST evac t=334 caches=8 spores=5 kills=52
+[2026-12-26 15_05_07_534][5190][Script] FOREST ALL 8 CACHES, 5 SPORES, 5 STATIONS, SEED, EXTRACTION AND SAVE RELOAD PASSED

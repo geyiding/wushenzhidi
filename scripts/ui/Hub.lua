@@ -2,9 +2,10 @@ local D=require('ui.Draw')
 local A=require('game.Atlas')
 local C=require('game.Career')
 local H={}
+local Treasure=require('game.Treasure')
 local T,B=D.text,D.button
 local gold,ice,white,gray,ink=D.gold,D.ice,D.white,D.gray,D.ink
-local names={ship='逐光号',shop='黑市商店',skills='猎人技能',gear='装备工坊',board='悬赏任务',vault='秘藏图鉴',map='远征星图'}
+local names={ship='逐光号',shop='黑市商店',skills='猎人技能',gear='装备工坊',board='悬赏任务',vault='任务图鉴',map='远征星图'}
 local nav={'ship','gear','shop','skills','board','vault'}
 local function header(a,title)
  local w=D.w;local s=a.save;local v=D.tall
@@ -23,6 +24,7 @@ local function camp(a)
  D.fade(cx,cy+ih*.84,iw,ih*.16,ink,0,255,true)
  if not v then D.fade(cx+iw-70,cy,72,ih,ink,0,255) end
  header(a,'暮沙营地')
+ B('stash','仓库',v and 183 or 248,12,76,42,true)
  local tags={{'ship',.31,.325,.32,.34},{'gear',.828,.39,.24,.19},{'shop',.17,.79,.27,.21},{'skills',.526,.79,.14,.19},{'board',.824,.67,.23,.18},{'vault',.364,.91,.18,.13}}
  for i,b in ipairs(tags) do
   local u,z=cx+iw*b[2],cy+ih*b[3];local name=names[b[1]];local bw=v and 70 or 98;local bh=v and 27 or 33
@@ -39,7 +41,7 @@ local function camp(a)
  if not v then D.glow(mid,y+104,99,gold,76);D.img(A.images[m.region]..'.png',mid-66,y+39,132,132,1,true) end
  T(m.name,mid,y+57+h1,v and 21 or 25,white,nil,true)
  T(m.brief,mid,y+84+h1,15,gray)
- if ph>(v and 198 or 300) then T('图鉴 '..n.found..'/25     待领 '..n.jobs..'     技能点 '..n.points,mid,y+ph-(v and 82 or 106),15,gold) end
+ if ph>(v and 198 or 300) then T('搜刮 '..Treasure.total(s)..'/150    待领 '..n.jobs..'    技能点 '..n.points,mid,y+ph-(v and 82 or 106),15,gold) end
  B('visit'..id,'前往星图',x+15,y+ph-(v and 59 or 73),pw-30,v and 46 or 52,true)
  local span=v and 3 or 6;local bw=(w-24)/span
  for i,k in ipairs(nav) do B(k,names[k],15+((i-1)%span)*bw,by+((i-1)//span)*53,bw-6,46) end
@@ -70,7 +72,7 @@ local function map(a)
  local left=m.region*2-1
  for j=0,1 do local i=left+j;B('site'..i,A[i].name,x+16+j*(pw/2-12),y+53,pw/2-20,44,id==i) end
  local yy=y+122
- T((id%2==1 and '主线' or '支线')..'   ·   '..(C.done(s,id) and '已撤离' or '未完成')..'   ·   '..(m.forest and '密藏 '..C.discovered(s.forestMask)..'/8' or s['box'..id]>0 and '已搜箱' or '遗留箱 0/1'),x+20,yy,15,ice,'left')
+ T((id%2==1 and '主线' or '支线')..'   ·   '..(C.done(s,id) and '已撤离' or '未完成')..'   ·   '..'密藏 '..C.discovered(s[m.maskKey])..'/8',x+20,yy,15,ice,'left')
  T(m.brief,x+20,yy+29,16,white,'left',true)
  if not v then
   T(m.hint,x+20,yy+57,15,gray,'left');D.line(x+19,yy+80,x+pw-19,yy+80,gray,77)
@@ -119,33 +121,54 @@ local function facility(a)
   D.img(pic,ux-179,cy-199,358,335,1,true)
   if ship then T('逐光号   /   货舱与引擎',ux,cy-156,16,ice);T('基础运力  '..(3+s.u4)..' 合金',ux,cy+99,16,gray) end
   T(ship and '远征支援' or shop and '夜市掮客   ·   洛恩' or stat.weapon,ux,cy+151,21,gold,nil,true)
-  T(shop and '枪械购入后自动装备' or ship and '升级后在下一次出击生效' or ('伤害 '..stat.dmg..'    生命 '..stat.hp..'    护盾 '..stat.shield),ux,cy+184,16,gray)
- elseif h>760 then D.img(pic,ux-97,71,194,118,1,true) end
+  T(shop and '武器购入后自动装备' or ship and '升级后在下一次出击生效' or ('伤害 '..stat.dmg..'    生命 '..stat.hp..'    护盾 '..stat.shield),ux,cy+184,16,gray)
+ elseif h>695 then
+  local ph=math.min(220,h-588)
+  D.img(pic,ux-ph*.75,67,ph*1.5,ph,1,true)
+ end
  local y=v and math.max(75,h-508) or cy-228
  if shop then
-  for i=2,3 do local p=y+(i-2)*94
-   D.box(x,p,bw,84);T(C.weapons[i][1],x+17,p+25,18,gold,'left',true);T(C.weapons[i][6],x+17,p+56,15,gray,'left')
-   offer(a,'buy',i,x+bw-157,p+19,142,46)
+  local melee=a.arms==2
+  B('arms1','热武器',x,y,bw/2-4,39,not melee)
+  B('arms2','冷兵器',x+bw/2+4,y,bw/2-4,39,melee)
+  for row=1,5 do
+   local i=melee and row+6 or row+1
+   local gun=C.weapons[i];local p=y+44+(row-1)*51
+   if gun then
+    local force=C.damage(s,i)
+    D.box(x,p,bw,48);D.line(x+6,p+10,x+6,p+38,gun[8],255,3)
+    T(gun[1]..'  '..C.ammo[i]..'  '..force..'伤',x+14,p+14,15,gun[8],'left',true)
+    T(gun[6],x+14,p+34,13,gray,'left')
+    if s['own'..i]>0 then
+     if s.gun==i then T('已装备',x+bw-68,p+24,16,ice)
+     else B('equip'..i,'装备',x+bw-129,p+4,119,40) end
+    else offer(a,'buy',i,x+bw-129,p+4,119,40) end
+   end
   end
-  D.box(x,y+188,bw,79);T('补给箱   ·   5 合金',x+17,y+226,17,ice,'left');offer(a,'supply',0,x+bw-157,y+204,142,46)
-  local r=a.region;local p=y+282;D.box(x,p,bw,183,0x161b31,0x967cb8)
+  if melee then
+   T('近身自动挥击，无需换弹',x+bw/2,y+238,16,ice)
+   T('与枪械共用武器强化等级',x+bw/2,y+265,14,gray)
+  end
+  D.box(x,y+300,bw,46);T('补给箱   ·   5 合金',x+17,y+323,15,ice,'left');offer(a,'supply',0,x+bw-129,y+303,119,40)
+  local r=a.region;local p=y+351;D.box(x,p,bw,126,0x161b31,0x967cb8)
   B('region'..((r+3)%5+1),'上一个',x+12,p+12,90,41);B('region'..(r%5+1),'下一个',x+bw-102,p+12,90,41)
   T(A.worlds[r]..'  ·  补缺',x+bw/2,p+32,17,white,nil,true)
-  D.img('buy'..r..'.png',x+21,p+76,80,80);T(A.items[r]..'    '..C.set(s,r)..'/5',x+bw/2+42,p+88,18,gold,nil,true)
-  offer(a,'collect',r,x+119,p+114,bw-136,48);return
+  D.img('buy'..r..'.png',x+23,p+57,60,60);T(A.items[r]..'    '..C.set(s,r)..'/5',x+bw/2+42,p+65,16,gold,nil,true)
+  offer(a,'collect',r,x+110,p+80,bw-126,40);return
  end
  local title=ship and '舰载模块' or stat.weapon..'    伤害 '..stat.dmg..'    生命 '..stat.hp..'    盾 '..stat.shield
  T(title,x+bw/2,y+16,17,ice,nil,true)
  if not ship then
   for i,d in ipairs(C.weapons) do
-   local u=x+(i-1)*bw/3;local owned=i==1 or s['own'..i]>0
-   if s.gun==i then D.box(u+2,y+44,bw/3-4,48,0x26485a,ice);T(d[1],u+bw/6,y+68,16,ice,nil,true)
-   else B(owned and 'equip'..i or 'shop',owned and d[1] or (i==2 and '购散射炮' or '购轨道枪'),u+2,y+44,bw/3-4,48) end
+   local u=x+(i-1)%3*bw/3;local row=y+35+((i-1)//3)*47
+   local owned=i==1 or s['own'..i]>0
+   if s.gun==i then D.box(u+2,row,bw/3-4,42,0x26485a,d[8]);T(d[1],u+bw/6,row+21,16,d[8],nil,true)
+   else B(owned and 'equip'..i or 'browse'..(i>=7 and 2 or 1),owned and d[1] or (i==5 and '购霜针枪' or '购'..d[1]),u+2,row,bw/3-4,42) end
   end
  end
  for j=1,3 do
-  local i=ship and j+3 or j;local d=C.mods[i];local n=s['u'..i];local p=y+(ship and 53 or 109)+(j-1)*119
-  D.box(x,p,bw,107);T(d[1]..'   '..n..' / '..(ship and 3 or 5),x+15,p+28,18,gold,'left',true)
+  local i=ship and j+3 or j;local d=C.mods[i];local n=s['u'..i];local p=y+(ship and 53 or 179)+(j-1)*(ship and 119 or 100)
+  D.box(x,p,bw,ship and 107 or 96);T(d[1]..'   '..n..' / '..(ship and 3 or 5),x+15,p+28,18,gold,'left',true)
   local val=({26+(s.sun>0 and 4 or 0)+C.summary(s).sets*2+4*s.u1,stat.hp,stat.shield,3+s.u4,stat.regen,stat.wait})[i]
   local function fmt(b) return i==6 and string.format('%.2f 秒',b) or tostring(b) end
   T(d[2]..'  '..fmt(val)..(n<(ship and 3 or 5) and ' → '..fmt(val+d[3]) or ''),x+15,p+73,15,white,'left')
@@ -171,15 +194,17 @@ local function records(a)
  else
   local n=C.summary(s);T('已收集  '..n.found..' / 25      成套伤害  +'..n.sets*2,w/2,top+90,18,gold,nil,true)
   for j=1,5 do
-   local k=i+(j-1)%2;local y=top+118+(j-1)*67;local item=j==5;local file=item and 'buy'..r or j>2 and 'archive' or A[k].icon
+   local k=i+(j-1)%2;local y=top+110+(j-1)*56;local item=j==5;local file=item and 'buy'..r or j>2 and 'archive' or A[k].icon
    local done=item and s['buy'..r]>0 or (not item and (j<3 and C.done(s,k) or j>2 and s['box'..k]>0))
    local title=item and A.items[r] or j>2 and A[k].name..'档案' or A[k].loot
-   D.box(x,y,bw,60,0x0d2032,done and gold or 0x416076,230);D.img(file..'.png',x+11,y+5,49,49,done and 1 or .48,true)
-   T(title,x+76,y+30,17,done and gold or white,'left',true)
-   if done and j>2 and j<=4 then B('read'..k,'阅读',x+bw-104,y+8,95,44)
-   elseif done then T('已入藏',x+bw-57,y+30,15,ice) else B(item and 'shop' or 'visit'..k,item and '去补缺' or j>2 and '去搜箱' or '去寻宝',x+bw-104,y+8,95,44) end
+   D.box(x,y,bw,52,0x0d2032,done and gold or 0x416076,230);D.img(file..'.png',x+11,y+5,42,42,done and 1 or .48,true)
+   T(title,x+65,y+26,16,done and gold or white,'left',true)
+   if done and j>2 and j<=4 then B('read'..k,'阅读',x+bw-104,y+4,95,44)
+   elseif done then T('已入藏',x+bw-57,y+26,15,ice) else B(item and 'shop' or 'visit'..k,item and '去补缺' or j>2 and '去搜箱' or '去寻宝',x+bw-104,y+4,95,44) end
   end
-  T(n.sets==5 and '星海典藏家   ·   全图鉴达成' or '每集齐一颗星球的五件藏品，基础伤害 +2',w/2,top+475,15,ice)
+  B('stash','搜刮仓库',x+8,top+397,131,44,true)
+  T('已发现  '..Treasure.total(s)..'/150',x+bw-18,top+420,16,ice,'right')
+  T(n.sets==5 and '星海典藏家   ·   旧藏已集齐' or '每集齐一颗星球的五件藏品，基础伤害 +2',w/2,top+470,15,ice)
  end
 end
 function H.draw(a)

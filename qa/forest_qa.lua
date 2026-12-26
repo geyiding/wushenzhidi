@@ -1,6 +1,5 @@
 -- Isolated screenshot fixtures. The travel/collection run is in forest_test.lua.
 local Game=require('game.Game')
-local F=require('game.Forest')
 local D=require('ui.Draw')
 local World=require('game.World')
 local a,tag,ready
@@ -13,7 +12,7 @@ function Start()
   Game.action(a,'launch')
   local coords={falls={-78,116},red={91,-80},lake={-5,1},violet={-83,95},cache={-156,58},amber={81,113},coast={-131,14},east={170,-28},seal={53,-153},fork={-20,-99},bridge={-6,-18}}
   local v=coords[tag]
-  if v then local p=a.run.p;p.x,p.z=v[1],v[2];assert(F.depth(p.x,p.z)>.39,tag);a.run.elapsed=7 end
+  if v then local p=a.run.p;p.x,p.z=v[1],v[2];assert(a.run.terrain.depth(p.x,p.z)>.39,tag);a.run.elapsed=7 end
  end
  SubscribeToEvent('Update','TestUpdate');SubscribeToEvent(a.vg,'NanoVGRender','DrawTest')
 end
@@ -30,7 +29,7 @@ function TestUpdate()
   local g=a.run
   if tag=='overview' or tag=='chart' or tag=='travel' or tag=='guide' then
    if tag~='chart' and tag~='guide' then
-    for i=-95,95 do for j=-85,85 do if F.sample(i,j)>0 then g.seen[F.index(i,j)]=true end end end
+    for i=-95,95 do for j=-85,85 do if g.terrain.sample(i,j)>0 then g.seen[g.terrain.index(i,j)]=true end end end
     for _,o in ipairs(g.stations) do o.active=true end
     if tag=='overview' then for _,o in ipairs(g.chests) do o.found=true end end
    end

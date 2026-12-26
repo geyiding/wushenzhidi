@@ -1,0 +1,87 @@
+{
+    "version": 2,
+    "script": "C:/Users/Administrator/Desktop/无神之地/qa/forest_run.lua",
+    "result": "PASS",
+    "duration_ms": 92189,
+    "frames_completed": 5400,
+    "phases": {
+        "load": {
+            "result": "PASS",
+            "errors": []
+        },
+        "init": {
+            "result": "PASS",
+            "errors": []
+        },
+        "run": {
+            "result": "PASS",
+            "errors": []
+        },
+        "scene": {
+            "result": "PASS",
+            "errors": [],
+            "node_count": 173,
+            "component_count": 138,
+            "scene_exists": true
+        }
+    },
+    "state_snapshots": [
+        {
+            "frame": 1,
+            "phase": "init",
+            "nodes": 0,
+            "components": 0,
+            "hash": 0,
+            "frame_time_ms": 175.48390197753907
+        },
+        {
+            "frame": 10,
+            "phase": "run",
+            "nodes": 3,
+            "components": 4,
+            "hash": 45933509,
+            "frame_time_ms": 77.45140075683594
+        },
+        {
+            "frame": 2700,
+            "phase": "run",
+            "nodes": 37,
+            "components": 36,
+            "hash": 1003583066,
+            "frame_time_ms": 16.624000549316408
+        },
+        {
+            "frame": 5400,
+            "phase": "run",
+            "nodes": 37,
+            "components": 36,
+            "hash": 3525667943,
+            "frame_time_ms": 16.60689926147461
+        }
+    ],
+    "scene_stalled": false,
+    "max_frame_time_ms": 77.45140075683594,
+    "update_defined": false,
+    "component_census": {
+        "Octree": 1,
+        "Zone": 1,
+        "Camera": 1,
+        "Light": 1,
+        "CustomGeometry": 134
+    },
+    "test_result": "NOT_RUN",
+    "test_assertions": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0
+    },
+    "test_issues": [],
+    "missing_resources": [],
+    "missing_engine_resources": [],
+    "summary": {
+        "lua_errors": 0,
+        "resource_errors": 0,
+        "engine_errors": 0,
+        "total_errors": 0
+    }
+}

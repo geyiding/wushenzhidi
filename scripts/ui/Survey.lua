@@ -1,5 +1,5 @@
 local D=require('ui.Draw')
-local F=require('game.Forest')
+local F=require('game.Exploration')
 local W=require('game.World')
 local E=require('game.Expedition')
 local R={}
@@ -26,7 +26,7 @@ local function ground(g,x,y,k,radar)
    local begin
    for i=u-width,u+width+1 do
     local inRange=not radar or (i-u)^2+(j-v)^2<=100
-    local show=i<=u+width and inRange and (layer==1 and F.sample(i,j)>0 or g.seen[F.index(i,j)])
+    local show=i<=u+width and inRange and (layer==1 and g.terrain.sample(i,j)>0 or g.seen[g.terrain.index(i,j)])
     if show and not begin then begin=i end
     if begin and not show then
      nvgRect(vg,((begin-u)*2-1)*k,((v-j)*2-1)*k,2*(i-begin)*k+.25,2*k+.25);begin=nil
@@ -65,7 +65,7 @@ function R.radar(g,x,y,r)
  D.hit('survey',x-r,y+r,2*r,22)
 end
 function R.draw(app)
- local g,w,h=app.run,D.w,D.h;local t=D.tall
+ local g,w,h=app.run,D.w,D.h
  local x,y=w*.5,(h-34)*.5;local k=math.min((w-26)/413,(h-201)/389)
  local function point(v)
   local dx,dy=project(v.x,v.z,k);return x+dx,y+dy
@@ -76,12 +76,17 @@ function R.draw(app)
   D.line(x+i*k*30,77,x+i*k*30,h-121,0x5daac1,20)
   if math.abs(i*k*30)<(h-203)*.5 then D.line(14,y+i*k*30,w-14,y+i*k*30,0x5daac1,20) end
  end
- D.text('菌光深林',19,28,22,gold,'left',true)
- D.text(g.area..'   ·   密藏 '..g.opened..'/8    孢子 '..g.count..'/5',20,57,14,white,'left')
+ D.text(g.map.name,19,28,22,gold,'left',true)
+ D.text(g.area..'   ·   密藏 '..g.opened..'/8    '..E.label(g),20,57,14,white,'left')
  D.button('resume','返回',w-94,15,76,42)
  if g.pin then D.button('unpin','取消标记',w-196,10,94,38) end
  ground(g,x,y,k,false)
  for i,v in ipairs(g.keys) do if E.visible(g,i) then local u,j=point(v);icon(u,j,gold,5.8) end end
+ if g.phase=='keys' then
+  for _,v in ipairs(g.foes) do
+   if v.kind=='relay' or v.kind=='hive' then local u,j=point(v);icon(u,j,gold,5.8) end
+  end
+ end
  for _,b in ipairs(g.chests) do
   if b.found or b.known then
    local u,j=point(b)
@@ -94,8 +99,8 @@ function R.draw(app)
   local labelY=j+(v.name=='湖心' and 16 or -15)
   D.text(v.name,u,labelY,13,ink,nil,true);D.text(v.name,u,labelY-1,13,ice,nil,true)
  end end
- if g.phase=='evac' or g.phase=='loot' then
-  local u,j=point(E.goal(g));D.glow(u,j,24,ice,194);icon(u,j,g.phase=='loot' and gold or ice,7)
+ if g.phase=='evac' or g.phase=='loot' or g.phase=='boss' or g.car or g.mode=='final' or g.mode=='hive' then
+  local u,j=point(E.goal(g));D.glow(u,j,24,ice,194);icon(u,j,g.phase=='evac' and ice or gold,7)
  end
  local u,j=point(g.p)
  D.glow(u,j,23,0x72ffc2,182);D.circle(u,j,5.5,ink);D.circle(u,j,4,0x65ffae)
@@ -105,7 +110,7 @@ function R.draw(app)
    local tx,ty=point(g.path[n]);D.circle(tx,ty,1.5,purple)
   end end
  end
- local msg=app.flash and app.untilTime>app.time and app.flash or '点击陆地标记路线，点亮石台后可传送'
+ local msg=app.flash and app.untilTime>app.time and app.flash or g.timer and '核心过热，无法传送' or '点击陆地标记路线，点亮石台后可传送'
  D.text(msg,x,h-103,15,app.flash and app.untilTime>app.time and gold or gray)
  local span=math.min(108,(w-18)/5)
  for i,v in ipairs(g.stations) do
@@ -113,7 +118,7 @@ function R.draw(app)
   if v.active then D.button('warp'..i,v.name,left,h-79,span-6,43)
   else D.box(left,h-79,span-6,43,0x112335,0x274557);D.text(v.name,left+(span-6)/2,h-58,15,0x718796) end
  end
- for i,label in ipairs({'自己','孢子','密藏','已探索'}) do
+ for i,label in ipairs({'自己','目标','密藏','已探索'}) do
   local left=x+(i-2.5)*span-21
   D.diamond(left,h-18,4,({0x65ffae,gold,purple,0x45a39e})[i])
   D.text(label,left+10,h-18,13,gray,'left')
@@ -123,14 +128,14 @@ end
 function R.mark(app,x,y)
  local q=app.chart
  if not q or y<77 or y>D.h-119 then return end
+ local g=app.run
  local u,v=(x-q.x)/q.k,(y-q.y)/q.k
  local px,pz=u*c-v*s,-v*c-u*s
  local best,d=nil,70
  for i=math.floor(px/2)-4,math.floor(px/2)+4 do for j=math.floor(pz/2)-4,math.floor(pz/2)+4 do
   local dist=(i*2-px)^2+(j*2-pz)^2
-  if math.abs(i)<=95 and math.abs(j)<=85 and dist<d and F.sample(i,j)>1.15 then best={x=i*2,z=j*2};d=dist end
+  if math.abs(i)<=95 and math.abs(j)<=85 and dist<d and g.terrain.sample(i,j)>1.15 then best={x=i*2,z=j*2};d=dist end
  end end
- local g=app.run
  if not best then app.flash='请选择可通行的陆地';app.untilTime=app.time+1.5;return end
  g.pin=best;g.path=nil;F.guide(g,best)
  app.flash='已标记路线，再次点选可更改';app.untilTime=app.time+1.3

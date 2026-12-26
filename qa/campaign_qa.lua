@@ -24,47 +24,19 @@ function DrawTest() Game.render(a) end
 local function finish(msg) hold=true;print('CAMPAIGN '..f..' '..msg) end
 -- Movement-only navigation for acceptance runs. Never changes world or player state.
 local function drive(g)
- if g.map.forest then
-  local target=not g.cache.got and g.cache or E.goal(g)
-  local forest=require('game.Forest')
-  if g.qaGoal~=target then g.qaPath=assert(forest.route(g.p,target));g.qaGoal=target end
-  local turn=forest.waypoint(g.p,g.qaPath)
-  return {x=turn.x-g.p.x,z=turn.z-g.p.z,pulse=g.target~=nil}
+ local f=g.terrain;local p=g.p
+ local goal=not g.cache.got and g.cache or E.goal(g)
+ if goal~=g.qaGoal or (goal.x-g.qaPath[1].x)^2+(goal.z-g.qaPath[1].z)^2>2 then
+  g.qaGoal=goal;g.qaPath=assert(f.route(p,goal))
  end
- local p=g.p;local goal=E.goal(g);local m=g.map;local cmd={}
- local collect=not g.cache.got and (g.id~=8 or g.phase=='evac')
- if collect then goal=g.cache end
- local dx,dz=goal.x-p.x,goal.z-p.z;local d=math.sqrt(dx*dx+dz*dz)
- local function clear(x,z)
-  if math.abs(x)>m.X or math.abs(z)>m.Z then return false end
-  for _,v in ipairs(m.pillars) do if (x-v[1])^2+(z-v[2])^2<1.35^2 then return false end end
-  for _,v in ipairs(m.hazards) do if (x-v[1])^2+(z-v[2])^2<(v[3]+.36)^2 then return false end end
-  return true
+ local v=f.waypoint(p,g.qaPath)
+ local cmd={x=v.x-p.x,z=v.z-p.z,pulse=g.target~=nil}
+ local d=(p.x-goal.x)^2+(p.z-goal.z)^2
+ if d<.32 or goal==g.boss and d<28 and g.target==goal then cmd.x=0;cmd.z=0 end
+ if g.mode=='vent' and g.phase=='keys' then cmd.pulse=d<6 end
+ if g.phase=='boss' and g.boss.mark and g.boss.warn<.55 and g.boss.warn>.34 and g.dash==0 then
+  cmd.x=0;cmd.z=p.z>goal.z and 1 or -1;cmd.dash=true
  end
- local function path(x,z,tx,tz)
-  local l=math.ceil(math.sqrt((tx-x)^2+(tz-z)^2)*2)
-  for k=1,l do if not clear(x+(tx-x)*k/l,z+(tz-z)*k/l) then return false end end
-  return true
- end
- if d>1 and not path(p.x,p.z,goal.x,goal.z) then
-  local function round(x) return math.floor(x+.5) end
-  local queue={{x=round(p.x),z=round(p.z)}};local seen={};local head=1;local near,nd=nil,math.huge
-  while head<=#queue do
-   local v=queue[head];head=head+1;local dis=(v.x-goal.x)^2+(v.z-goal.z)^2
-   if dis<nd then nd=dis;near=v end
-   if dis<.7 then break end
-   for i=-1,1 do for j=-1,1 do
-    local x,z=v.x+i,v.z+j;local key=x*1000+z
-    if not seen[key] and clear(x,z) then seen[key]=true;queue[#queue+1]={x=x,z=z,parent=v} end
-   end end
-  end
-  while near and near.parent and near.parent.parent and not path(p.x,p.z,near.x,near.z) do near=near.parent end
-  if near then dx,dz=near.x-p.x,near.z-p.z end
- end
- if d<.67 or (g.phase=='boss' and not collect and d<5 and g.target==goal) then dx,dz=0,0 end
- if g.phase=='boss' and g.boss.mark and g.boss.warn<.53 and g.boss.warn>.34 and g.dash==0 then dx,dz=0,p.z>0 and -1 or 1;cmd.dash=true end
- cmd.x=dx;cmd.z=dz
- if g.mode=='vent' and g.phase=='keys' then cmd.pulse=not collect and d<2.7 else cmd.pulse=g.target~=nil and g.pulse<=0 end
  return cmd
 end
 function TestUpdate()

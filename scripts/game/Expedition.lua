@@ -1,7 +1,8 @@
 -- World space is XZ. Only this simulation owns damage, drops and phase transitions.
 local E={}
-local Forest=require('game.Forest')
-local abs,cos,sin,sqrt,max,min,pi=math.abs,math.cos,math.sin,math.sqrt,math.max,math.min,math.pi
+local Treasure=require('game.Treasure')
+local Explore=require('game.Exploration')
+local cos,sin,sqrt,max,min,pi=math.cos,math.sin,math.sqrt,math.max,math.min,math.pi
 local C=require('game.Career')
 E.planets=require('game.Atlas')
 local function unit(x,z)
@@ -14,24 +15,8 @@ local function emit(g,k,x,z,t,other)
 end
 local function sound(g,k) g.events[#g.events+1]={sound=k} end
 local function notice(g,s) g.notice=s;g.message=2.1 end
-local function slide(g,p,dx,dz,r)
- if g.map.forest then return Forest.move(p,dx,dz,r) end
- local x,z=p.x+dx,p.z+dz
- for _,v in ipairs(g.map.pillars) do
-  local a,b,l=unit(x-v[1],z-v[2]); local fence=.78+r
-  if l<fence then x=v[1]+a*fence;z=v[2]+b*fence end
- end
- p.x=max(-g.map.X,min(g.map.X,x));p.z=max(-g.map.Z,min(g.map.Z,z))
-end
-local function clear(g,a,b)
- if g.map.forest then return Forest.clear(a,b) end
- local dx,dz,l=unit(b.x-a.x,b.z-a.z)
- for _,v in ipairs(g.map.pillars) do
-  local x,z=v[1]-a.x,v[2]-a.z; local dot=dx*x+dz*z
-  if dot>0 and dot<l and abs(x*dz-z*dx)<.75 then return false end
- end
- return true
-end
+local function slide(g,p,dx,dz,r) g.terrain.move(p,dx,dz,r) end
+local function clear(g,a,b) return g.terrain.clear(a,b) end
 local function spawn(g,x,z,k)
  local hp=math.floor((({titan=1750,gunner=155,drone=86,convoy=1350,hive=510,relay=370})[k])*(1+(g.map.region-1)*.25))
  g.serial=g.serial+1
@@ -41,7 +26,7 @@ end
 
 local function pt(t) return {x=t[1],z=t[2]} end
 local function boss(g)
- local c=g.map.center;g.phase='boss';g.boss=spawn(g,c[1],c[2],'titan');g.wave=5;g.shake=.25;sound(g,'objective')
+ local c=g.map.center;g.phase='boss';g.boss=spawn(g,c[1],c[2],'titan');g.shake=.25;sound(g,'objective')
 end
 local function drop(g,v)
  g.phase='loot';g.loot={x=v.x,z=v.z};g.shake=.24;g.bolts={};sound(g,'objective');notice(g,'秘宝已现身，靠近拾取')
@@ -51,11 +36,10 @@ function E.new(id,save)
  p.face=0;p.shield=stats.shield;p.maxShield=stats.shield;p.hp=stats.hp;p.immune=0;p.step=0
  local g={id=id,map=m,phase='keys',mode=m.mode,p=p,stats=stats,cache=pt(m.cache),escape=pt(m.exit),
   volley=0,fire=0,ammo=stats.mag,reload=0,stamp=0,pulse=0,dash=0,burst=0,forwardX=0,forwardZ=1,hurt=0,shake=0,elapsed=0,exitTime=0,
-  serial=0,kills=0,count=0,keys={},foes={},fx={},bolts={},events={},message=0,wave=4,base=stats.dmg,cold=0,progress=0}
+  serial=0,kills=0,count=0,keys={},foes={},fx={},bolts={},events={},message=0,base=stats.dmg,cold=0,progress=0}
  for i,k in ipairs(m.keys) do g.keys[i]=pt(k) end
- for i,v in ipairs(m.guards) do spawn(g,v[1],v[2],i%3==0 and 'gunner' or 'drone') end
- if m.forest then Forest.begin(g,save);Forest.encounters(g,spawn)
- elseif m.mode=='final' then boss(g)
+ Explore.begin(g,save);Explore.encounters(g,spawn)
+ if m.mode=='final' then boss(g)
  elseif m.mode=='rush' then drop(g,g.keys[1]);g.message=0
  elseif m.mode=='convoy' then g.car=spawn(g,g.keys[1].x,0,'convoy');g.dest=2
  elseif m.mode=='escort' then g.car=pt(m.keys[1]);g.dest=2
@@ -98,6 +82,41 @@ local function hit(g,v,dmg,crit)
  g.events[#g.events+1]={x=v.x,z=v.z,h=v.kind=='titan' and 3.5 or 1.9,n=dmg,crit=crit}
  emit(g,'spark',v.x,v.z,.18,{y=v.kind=='titan' and 1.9 or 1.1})
 end
+local function specialShot(g,target,dmg,crit)
+ local gun=g.stats.gun
+ if gun==4 then
+  local from=target;local struck={[target]=true}
+  for hop=1,2 do
+   local nearest,range=nil,5.2
+   for _,v in ipairs(g.foes) do
+    if not struck[v] and v.hp>0 and not v.locked then
+     local d=dist(v,from)
+     if d<range and clear(g,from,v) then nearest,range=v,d end
+    end
+   end
+   if not nearest then break end
+   hit(g,nearest,math.floor(dmg*.73^hop+.5),crit)
+   emit(g,'arc',from.x,from.z,.18,{tx=nearest.x,tz=nearest.z,ty=1.25})
+   struck[nearest]=true;from=nearest
+  end
+ elseif gun==5 and target.hp>0 and not target.locked then
+  if target.kind=='gunner' or target.kind=='drone' or target.kind=='titan' then
+   target.chill=1.45;target.frost=(target.frost or 0)+1
+   if target.frost>=3 then
+    target.frost=0
+    if target.kind~='titan' then target.stun=.57;target.warn=nil end
+    emit(g,'ice',target.x,target.z,.32,{size=1.45})
+   end
+  end
+ elseif gun==6 then
+  emit(g,'flare',target.x,target.z,.36,{size=3.8})
+  for _,v in ipairs(g.foes) do
+   if v~=target and not v.locked and v.hp>0 and dist(v,target)<=3.8 and clear(g,target,v) then
+    hit(g,v,math.floor(dmg*.68+.5),crit)
+   end
+  end
+ end
+end
 local function telegraph(g,v)
  local p=g.p;local x,z=unit(p.x-v.x,p.z-v.z);v.aimX,v.aimZ=x,z
  v.warn=v.kind=='titan' and 1.25 or .9
@@ -139,19 +158,32 @@ local function enemies(g,dt)
     end
    end
   else
+   if v.chill then
+    v.chill=v.chill-dt
+    if v.chill<=0 then v.chill=nil;v.frost=0 end
+   end
    v.flash=max(0,v.flash-dt);v.stun=max(0,v.stun-dt)
    local x,z,l=unit(p.x-v.x,p.z-v.z)
-   if g.map.forest and l>17 then
+   if v.guard and dist(v,v.guard)>10 and l>12 then
+    local dx,dz=unit(v.guard.x-v.x,v.guard.z-v.z)
+    slide(g,v,dx*dt*3,dz*dt*3,.37);v.warn=nil
+   elseif l>17 then
     v.warn=nil -- local encounters stay in their own glade
    elseif v.kind=='convoy' or v.locked then -- controlled by the current mission
    elseif v.kind=='relay' or v.kind=='hive' then
     v.cd=v.cd-dt
-    if v.cd<=0 and #g.foes<12 then spawn(g,v.x,v.z+1,'drone');v.cd=6 end
+    if v.cd<=0 then
+     local count=0
+     for _,u in ipairs(g.foes) do if dist(u,v)<15 then count=count+1 end end
+     if count<7 then spawn(g,v.x,v.z+1,'drone') end
+     v.cd=6
+    end
    elseif v.stun<=0 and v.warn then
     v.warn=v.warn-dt;if v.warn<=0 then discharge(g,v) end
    elseif v.stun<=0 then
     v.face=math.atan(x,z);v.cd=v.cd-dt
     local speed=drone and 2.15 or titan and 1.65 or 1.35
+    if v.chill then speed=speed*(titan and .81 or .48) end
     if l>(drone and .83 or titan and 3.3 or 5.5) or not clear(g,v,p) then
      local side=not clear(g,v,p) and .97 or 0
      slide(g,v,(x-z*side)*speed*dt,(z+x*side)*speed*dt,titan and .91 or .37)
@@ -159,53 +191,42 @@ local function enemies(g,dt)
     if drone and l<1.18 and v.cd<=0 then damage(g,14);v.cd=1.1;slide(g,v,-x*.85,-z*.85,.35)
     elseif not drone and l<10.8 and v.cd<=0 and clear(g,v,p) then telegraph(g,v) end
    end
-   for j=1,(not g.map.forest or l<=17) and (drone or v.kind=='gunner') and i-1 or 0 do
+   for j=1,l<=17 and (drone or v.kind=='gunner') and i-1 or 0 do
     local u=g.foes[j];local a,b,d=unit(v.x-u.x,v.z-u.z);if d<1.36 and not titan then slide(g,v,a*dt*3,b*dt*3,.35) end
    end
   end
  end
  for i=#g.bolts,1,-1 do
   local b=g.bolts[i];b.t=b.t-dt;b.x=b.x+b.vx*dt;b.z=b.z+b.vz*dt
-  if g.map.forest then
-   if Forest.depth(b.x,b.z)<=0 then b.t=0 end
-  else for _,v in ipairs(g.map.pillars) do if (b.x-v[1])^2+(b.z-v[2])^2<.6 then b.t=0 end end end
+  if g.terrain.depth(b.x,b.z)<=0 then b.t=0 end
   if b.t>0 and dist(b,p)<.62 then damage(g,b.d);b.t=0 end
   if b.t<=0 then table.remove(g.bolts,i) end
  end
 end
-local function waves(g,dt)
- if g.map.forest then Forest.encounters(g,spawn);return end
- if g.mode=='hive' and g.phase=='keys' then return end
- g.wave=g.wave-dt
- if g.wave>0 or #g.foes>=(g.phase=='boss' and 3 or 7) then return end
- local a=g.serial*2.4;local x,z=sin(a)*g.map.X*.88,cos(a)*g.map.Z*.88
- if (x-g.p.x)^2+(z-g.p.z)^2<25 then x=-x;z=-z end
- if g.mode=='link' and g.phase=='keys' then local k=E.goal(g);x=k.x+cos(a)*5;z=k.z+sin(a)*5 end
- local v=spawn(g,x,z,g.serial%3==0 and 'gunner' or 'drone');slide(g,v,0,0,.36);g.wave=g.mode=='link' and 2.8 or 4
-end
 local function objectives(g,dt,fired)
  local p,m=g.p,g.mode
- if g.map.forest then Forest.explore(g,fired,notice,sound,emit)
- elseif not g.cache.got and dist(p,g.cache)<1.7 then
-  g.cache.got=true;sound(g,'pickup');notice(g,'找到档案，撤离后额外获得 70 信用点')
- end
+ Explore.explore(g,fired,notice,sound,emit)
+ Treasure.search(g,dt,sound,emit)
+ local freezing=false
  for _,v in ipairs(g.map.hazards) do
-  if (p.x-v[1])^2+(p.z-v[2])^2<v[3]^2 then damage(g,m=='trail' and 7 or 12) end
+  if (p.x-v[1])^2+(p.z-v[2])^2<v[3]^2 then
+   if m=='cold' then freezing=true else damage(g,g.map.region==3 and 7 or 12) end
+  end
  end
  if m=='cold' then
-  g.cold=g.cold+dt
+  g.cold=freezing and g.cold+dt or max(0,g.cold-3*dt)
   for _,v in ipairs(g.keys) do if dist(p,v)<3.5 then g.cold=0 end end
-  if g.cold>10 then damage(g,5) end
+  if g.cold>5 then damage(g,5) end
  end
  if p.hp<=0 then g.phase='lost';return end
  if g.phase=='keys' and g.car then
   local v=g.car;local b=g.keys[g.dest];local x,z,d=unit(b.x-v.x,b.z-v.z)
   if m=='convoy' or dist(p,v)<4 then
-   v.face=math.atan(x,z);local step=min(d,(m=='escort' and 3.25 or 3.8)*dt);v.x=v.x+step*x;v.z=v.z+step*z
+   v.face=math.atan(x,z);local step=min(d,(m=='escort' and 4.15 or 3.8)*dt);v.x=v.x+step*x;v.z=v.z+step*z
    if d<.16 then
     if m=='convoy' then g.dest=3-g.dest
     elseif g.dest==#g.keys then drop(g,v)
-    else g.dest=g.dest+1;sound(g,'pickup');spawn(g,max(-g.map.X,min(g.map.X,v.x+5)),v.z+3,'gunner') end
+    else g.dest=g.dest+1;sound(g,'pickup');spawn(g,v.x+4,v.z+2,'gunner') end
    end
   end
  elseif g.phase=='keys' then
@@ -229,7 +250,7 @@ local function objectives(g,dt,fired)
    end
   end end
  elseif g.phase=='loot' and dist(p,g.loot)<1.65 then
-  g.phase='evac';g.reveal=true;g.message=0;p.immune=1.2;g.wave=.8;sound(g,'crate_open');if m=='rush' then g.timer=16 end
+  g.phase='evac';g.reveal=true;g.message=0;p.immune=1.2;sound(g,'crate_open');if m=='rush' then g.timer=g.map.seconds;g.pin=nil;g.path=nil end
  elseif g.phase=='evac' then
   if g.timer then g.timer=g.timer-dt;if g.timer<=0 then g.phase='lost';g.timeout=true;return end end
   g.exitTime=dist(p,g.escape)<2.25 and g.exitTime+dt or 0
@@ -261,9 +282,9 @@ function E.step(g,dt,cmd)
  local fired=cmd.pulse and g.pulse<=0
  if fired then
   p.shield=min(p.maxShield,p.shield+g.stats.heal)
-  g.pulse=5.5;g.shake=.12;emit(g,'ring',p.x,p.z,.55,{size=6.6});sound(g,'shockwave');g.bolts={}
+  g.pulse=g.stats.pulseCD;g.shake=.12;emit(g,'ring',p.x,p.z,.55,{size=6.6});sound(g,'shockwave');g.bolts={}
   for _,v in ipairs(g.foes) do
-   if dist(v,p)<6.6 and (not g.map.forest or clear(g,p,v)) then
+   if dist(v,p)<6.6 and clear(g,p,v) then
     hit(g,v,g.stats.pulse,true)
     if v.kind=='gunner' or v.kind=='drone' then v.stun=1.3;v.warn=nil;local a,b=unit(v.x-p.x,v.z-p.z);slide(g,v,a*1.6,b*1.6,.35) end
    end
@@ -275,23 +296,51 @@ function E.step(g,dt,cmd)
  g.target=target
  if target then
   local dx,dz=unit(target.x-p.x,target.z-p.z);p.face=math.atan(dx,dz)
-  if g.fire<=0 and g.ammo>0 then
+  if g.fire<=0 and (g.stats.melee or g.ammo>0) then
    g.volley=g.volley+1
    local keys=g.mode=='keys' and g.count or 0
    local crit=g.volley%(g.stats.crit-(keys>=2 and 2 or 0))==0
-   g.ammo=g.ammo-1;g.fire=g.stats.delay*(keys>=1 and .8 or 1)
-   if g.ammo==0 then g.reload=1.25 end
-   local dmg=g.base*(crit and 2 or 1);hit(g,target,dmg,crit);sound(g,'rifle_pulse')
+   if not g.stats.melee then g.ammo=g.ammo-1 end
+   g.fire=g.stats.delay*(keys>=1 and .8 or 1)
+   if not g.stats.melee and g.ammo==0 then g.reload=g.stats.reload end
+   local gun=g.stats.gun
+   if gun==7 and g.volley%3==0 then crit=true end
+   local dmg=g.base*(crit and 2 or 1)
+   if g.stats.melee then
+    g.swing=g.elapsed
+    emit(g,'swing',p.x,p.z,math.min(.26,g.stats.delay),{dx=dx,dz=dz,gun=gun,size=g.stats.range})
+    sound(g,gun==9 and 'shockwave' or 'ui_click')
+    for _,v in ipairs(g.foes) do
+     local x,z=v.x-p.x,v.z-p.z
+     local inLine=x*dx+z*dz>0 and math.abs(x*dz-z*dx)<.96
+     if v.hp>0 and not v.locked and (v==target or gun==9 or gun==8 and inLine) and dist(v,p)<=g.stats.range and clear(g,p,v) then
+      hit(g,v,dmg,crit)
+      if gun==9 and (v.kind=='drone' or v.kind=='gunner') then
+       local u,w=unit(x,z);slide(g,v,u*1.36,w*1.36,.36);v.stun=.26
+      end
+     end
+    end
+   else
+   hit(g,target,dmg,crit);sound(g,'rifle_pulse')
    if g.stats.gun==2 then
     local n=0
     for _,v in ipairs(g.foes) do if v~=target and not v.locked and dist(v,p)<g.stats.range and clear(g,p,v) then
      hit(g,v,dmg,crit);emit(g,'shot',p.x,p.z,.12,{tx=v.x,tz=v.z,ty=1});n=n+1;if n==2 then break end
     end end
-   end
+   elseif g.stats.gun>=4 then specialShot(g,target,dmg,crit) end
    emit(g,'shot',p.x+dx*.92+dz*.29,p.z+dz*.92-dx*.29,.118,{tx=target.x,tz=target.z,ty=target.kind=='titan' and 2 or 1.1})
+   end
   end
  elseif l>.12 then p.face=math.atan(x,z) end
  enemies(g,dt);if p.hp<=0 then g.phase='lost';return end
- waves(g,dt);objectives(g,dt,fired)
+ Explore.encounters(g,spawn);objectives(g,dt,fired)
+ if g.departure then
+  if g.phase=='lost' or g.phase=='evac' or dist(g.p,g.departure)>4 then
+   g.departure=nil;g.boarding=nil;notice(g,'带货撤离已取消')
+  else
+   g.boarding=g.boarding+dt
+   if g.boarding>=3 then g.cargoOnly=true;g.phase='win';sound(g,'objective') end
+  end
+ end
 end
 return E

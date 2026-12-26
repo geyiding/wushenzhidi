@@ -1,3 +1,6 @@
+local Inspect=require('ui.Inspect')
+local Cargo=require('ui.Cargo')
+local Treasure=require('game.Treasure')
 local E=require('game.Expedition')
 local W=require('game.World')
 local Save=require('game.Profile')
@@ -8,11 +11,11 @@ local HUD=require('ui.HUD')
 local Numbers=require('ui.NumberFont')
 local Loot=require('ui.LootReveal')
 local C=require('game.Career')
-local Forest=require('game.Forest')
-local Chart=require('ui.ForestMap')
+local Explore=require('game.Exploration')
+local Chart=require('ui.Survey')
 local Game={}
 local function change(a,screen)
- a.screen=screen;a.offer=nil;a.flash=nil;a.reading=nil;a.joy=nil;a.lock=.16;a.dash=nil;a.pulse=nil;D.buttons={}
+ a.screen=screen;a.sale=nil;a.offer=nil;a.flash=nil;a.reading=nil;a.joy=nil;a.lock=.16;a.dash=nil;a.pulse=nil;D.buttons={}
 end
 local function persist(a)
  a.error=not Save.write(a.save)
@@ -37,7 +40,16 @@ local rooms={map=true,shop=true,gear=true,ship=true,skills=true,board=true,vault
 function Game.action(a,key)
  if not key or a.lock>0 then return end
  local s=a.screen
+ if a.inspect then Inspect.action(a,key);return end
  if a.loot:IsActive() then a.loot:Tap();a.lock=.17;return end
+ if a.sale then
+  if key=='sellok' then
+   local ok=Treasure.sell(a.save,a.sale)
+   if ok then persist(a);a.flash='已售出，获得 '..a.sale.value..' 信用点' else a.flash='库存或余额已变化' end
+   a.untilTime=a.time+1.65
+  elseif key~='cancel' and key~='back' then return end
+  a.sale=nil;a.lock=.21;D.buttons={};S.play('ui_click');return
+ end
  if a.reading then
   if key=='back' or key=='primary' or key=='close' then a.reading=nil;a.lock=.18;D.buttons={} end
   return
@@ -49,13 +61,44 @@ function Game.action(a,key)
   elseif key~='back' and key~='cancel' then return end
   a.offer=nil;a.lock=.21;D.buttons={};S.play('ui_click');return
  end
- if key=='primary' then key=({title='camp',camp='map',map='launch',pause='resume',survey='resume',guide='home',win='next',lost='launch',confirm='pause',ending='camp'})[s]
- elseif key=='back' then key=({play='pause',pause='resume',survey='resume',guide='home',confirm='pause',camp='home',win='next',lost='camp',ending='camp'})[s] or (rooms[s] and 'camp') end
+ if key=='primary' then key=({title='camp',camp='map',map='launch',pause='resume',survey='resume',bag='resume',stash=a.stashFrom or 'camp',guide='home',win='next',lost='launch',confirm='pause',ending='camp'})[s]
+ elseif key=='back' then key=({play='pause',pause='resume',survey='resume',bag='resume',stash=a.stashFrom or 'camp',guide='home',confirm='pause',camp='home',win='next',lost='camp',ending='camp'})[s] or (rooms[s] and 'camp') end
  if not key then return end
  if key=='dash' or key=='pulse' then if s=='play' then a[key]=true end;return end
  S.play('ui_click')
  local act,num=key:match('^(%a+)(%d+)$');local i=tonumber(num)
- if key=='sound' then a.save.sound=not a.save.sound;S.enabled=a.save.sound;if not S.enabled then S.stop() end;persist(a);a.lock=.15
+ if key=='inspect' and (s=='bag' or s=='stash') then Inspect.open(a)
+ elseif key=='bag' and s=='play' then
+  S.stop();change(a,'bag');Cargo.select(a,a.id)
+ elseif key=='depart' and s=='bag' then Treasure.depart(a.run);change(a,'play')
+ elseif key=='stash' and (s=='camp' or s=='vault') then
+  a.stashFrom=s;change(a,'stash');Cargo.select(a,a.save.lastFind>0 and a.save.lastFind or a.id)
+ elseif key=='goods' and s=='stash' then
+  Cargo.select(a,a.cargoSite);a.lock=.12;D.buttons={}
+ elseif key=='collection' and s=='stash' then
+  Cargo.select(a,a.cargoSite,true);a.lock=.12;D.buttons={}
+ elseif key=='track' and s=='stash' and a.pick then
+  local p=Treasure.items[a.pick]
+  a.flash=E.planets[p.site].name..(p.grade>=4 and ' · 优先找机关箱和守卫箱' or p.grade==1 and ' · 搜寻物资箱和基础密藏' or ' · 搜寻棕色箱和紫色密藏')
+  a.untilTime=a.time+3;a.lock=.15
+ elseif key=='pin' and s=='stash' then
+  if Cargo.pin(a) then
+   persist(a);a.flash=Treasure.pinned(a.save,Treasure.items[a.pick]) and '已置顶到秘宝收藏' or '已取消置顶'
+   a.untilTime=a.time+1.25
+  end
+  a.lock=.18;D.buttons={}
+ elseif act=='folio' and a.collecting and s=='stash' then
+  Cargo.select(a,a.cargoSite,true,i);a.lock=.14;D.buttons={}
+ elseif act=='page' and s=='stash' and E.planets[i] then
+  Cargo.select(a,i);a.lock=.14;D.buttons={}
+ elseif act=='pick' and (s=='bag' or s=='stash') and Treasure.items[i] and (Treasure.items[i].site==a.cargoSite or s=='stash' and a.collecting and Treasure.seen(a.save,Treasure.items[i])) then
+  a.pick=i;a.changed=a.time;a.lock=.07;a.flash=nil
+ elseif act=='sell' and s=='stash' and (i==0 or i==a.pick) then
+  a.sale=Treasure.sale(a.save,i);a.lock=.16;D.buttons={}
+  if not a.sale then a.flash='暂无可出售的重复品';a.untilTime=a.time+1.3 end
+ elseif act=='arms' and s=='shop' then a.arms=i;a.lock=.13;D.buttons={}
+ elseif act=='browse' and s=='gear' then a.arms=i;change(a,'shop')
+ elseif key=='sound' then a.save.sound=not a.save.sound;S.enabled=a.save.sound;if not S.enabled then S.stop() end;persist(a);a.lock=.15
  elseif act=='read' and s=='vault' and a.save['box'..i]==1 then a.reading=i;D.buttons={};a.lock=.17
  elseif act=='site' and E.planets[i] then a.id=i;a.region=E.planets[i].region;a.lock=.1
  elseif act=='region' then a.region=i;a.lock=.1
@@ -69,12 +112,12 @@ function Game.action(a,key)
   change(a,key)
  elseif key=='guide' then change(a,'guide')
  elseif key=='launch' and (s=='map' or s=='lost') then launch(a)
- elseif key=='survey' and s=='play' and a.run.map.forest then
+ elseif key=='survey' and s=='play' then
   S.stop();change(a,'survey')
  elseif key=='unpin' and s=='survey' then
   a.run.pin=nil;a.run.path=nil;a.flash=nil;a.lock=.15
  elseif act=='warp' and s=='survey' then
-  local ok,msg=Forest.travel(a.run,i)
+  local ok,msg=Explore.travel(a.run,i)
   if ok then
    a.loading=coroutine.create(function() W.warp(a.run) end)
    a.progress=0;a.transit=true;a.pool=Numbers.CreateFloatPool(42);S.play('objective');change(a,'landing')
@@ -92,6 +135,7 @@ function Game.action(a,key)
  end
 end
 function Game.pointer(a,id,x,y,press)
+ if a.inspect then Inspect.pointer(a,id,x,y,press);return end
  if press then
   if a.loot:IsActive() then Game.action(a,'primary');return end
   local action=D.pick(x,y)
@@ -116,8 +160,10 @@ local function poll(a)
  if a.joy and not held[a.joy.id] then a.joy=nil end;a.held=held
  local key=function(k) return input:GetKeyPress(k) end
  if key(KEY_ESCAPE) or key(KEY_P) then Game.action(a,'back')
- elseif key(KEY_M) and (a.screen=='survey' or a.screen=='play' and a.run.map.forest) then Game.action(a,a.screen=='survey' and 'resume' or 'survey')
+ elseif key(KEY_B) and (a.screen=='play' or a.screen=='bag') then Game.action(a,a.screen=='bag' and 'resume' or 'bag')
+ elseif key(KEY_M) and (a.screen=='survey' or a.screen=='play') then Game.action(a,a.screen=='survey' and 'resume' or 'survey')
  elseif key(KEY_RETURN) then Game.action(a,'primary')
+ elseif a.screen=='stash' and (key(KEY_LEFT) or key(KEY_RIGHT)) then Game.action(a,Cargo.turn(a,key(KEY_LEFT) and -1 or 1))
  elseif a.screen=='map' and (key(KEY_LEFT) or key(KEY_RIGHT)) then Game.action(a,'site'..((a.id+(key(KEY_LEFT) and 8 or 0))%10+1))
  elseif key(KEY_SPACE) or key(KEY_LSHIFT) then Game.action(a,a.screen=='play' and 'dash' or 'primary')
  elseif key(KEY_E) then Game.action(a,'pulse') end
@@ -130,6 +176,7 @@ end
 function Game.update(a,dt,cmd)
  dt=math.min(dt,.066);a.time=a.time+dt;a.lock=math.max(0,a.lock-dt);D.size()
  cmd=cmd or poll(a);a.dash=nil;a.pulse=nil
+ if a.inspect then Inspect.update(a);return end
  if a.loot:IsActive() then a.loot:Update(dt);return end
  if a.screen=='landing' then
   local ok,progress=coroutine.resume(a.loading);assert(ok,progress)
@@ -151,13 +198,19 @@ function Game.update(a,dt,cmd)
   end
  end
  g.events={}
- if g.reveal then
+ if g.rare and not g.reveal and g.phase~='lost' and g.phase~='win' then
+  local item=g.rare;g.rare=nil;change(a,'loot');S.play('crate_open')
+  a.loot:Play({tier=item.grade==6 and 4 or 3,drawObject=function(size) Cargo.icon(item,0,0,size) end,
+   name=item.name,ribbon=Treasure.grade[item.grade]..'秘宝',note='估价 '..item.price..' 信用点，撤离后入库'},
+   function() change(a,a.background and 'pause' or 'play') end)
+ elseif g.reveal then
+  g.rare=nil
   change(a,'loot');a.loot:Play({tier=g.id==1 and 4 or 3,image='art/'..g.map.icon..'.png',name=g.map.loot,ribbon='发现秘宝',note='前往蓝色撤离点，安全带回秘宝'},function() g.reveal=false;change(a,a.background and 'pause' or 'play') end)
  elseif g.phase=='win' or g.phase=='lost' then settle(a) end
 end
 function Game.render(a)
  D.start()
- if a.screen=='play' then HUD.draw(a) elseif a.screen=='survey' then Chart.draw(a) elseif a.screen=='loot' then a.loot:Draw(a.vg,0,0,D.w,D.h) else Menu.render(a) end
+ if a.inspect then Inspect.draw(a) elseif a.screen=='bag' or a.screen=='stash' then Cargo.draw(a) elseif a.screen=='play' then HUD.draw(a) elseif a.screen=='survey' then Chart.draw(a) elseif a.screen=='loot' then a.loot:Draw(a.vg,0,0,D.w,D.h) else Menu.render(a) end
  if a.error then D.box(D.w/2-117,5,234,31);D.text('存档失败，进度仅本次有效',D.w/2,20,15,D.red) end
  D.finish()
 end
@@ -168,5 +221,5 @@ function Game.focus(a,focus)
   if a.screen=='play' then change(a,'pause') end
  end
 end
-function Game.stop(a) S.stop();W.close();nvgDelete(a.vg) end
+function Game.stop(a) Inspect.close(a);S.stop();W.close();nvgDelete(a.vg) end
 return Game

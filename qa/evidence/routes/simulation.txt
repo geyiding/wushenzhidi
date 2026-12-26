@@ -1,0 +1,12 @@
+map, location, connected samples (1m), seconds, kills, final hp, credits, alloy, status
+ROUTES	1	金沙遗迹	52421	504	39	100	1014	20	PASS
+ROUTES	2	风蚀列车	43707	380	40	100	1020	20	PASS
+ROUTES	3	霜裂冰原	41607	590	49	30	1074	20	PASS
+ROUTES	4	极夜驿站	42515	494	52	100	1092	20	PASS
+ROUTES	5	菌光深林	45172	533	67	100	1207	21	PASS
+ROUTES	6	蜂巢盆地	37801	515	58	100	1128	20	PASS
+ROUTES	7	熔芯钢厂	38448	569	41	52	1026	20	PASS
+ROUTES	8	倒计时深井	36666	393	44	100	1044	20	PASS
+ROUTES	9	归航中枢	37219	570	53	68	1098	20	PASS
+ROUTES	10	漂流电台	39087	516	48	100	1068	20	PASS
+ROUTES 80 caches, 30 puzzles, 10 extractions, re-entry and old saves passed

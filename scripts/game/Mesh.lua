@@ -12,12 +12,22 @@ function M.new(root,name)
  local n=root:CreateChild(name);local geo=n:CreateComponent('CustomGeometry');geo:BeginGeometry(0,TRIANGLE_LIST)
  return setmetatable({node=n,g=geo},M)
 end
+-- Vertex values are copied by CustomGeometry. Reuse the two constants
+-- instead of allocating a userdata for every untextured triangle vertex.
+local uv,up
+local function vertex(g,p,tint,normal)
+ g:DefineVertex(p);g:DefineColor(tint);g:DefineNormal(normal);g:DefineTexCoord(uv)
+end
 function M:face(a,b,c,d,col,shade)
+ if not uv then uv=Vector2(0,0);up=Vector3(0,1,0) end
  local g=self.g;local tint=rgb(col,shade or 1)
- local normal=(c-a):CrossProduct(b-a):Normalized()
- if not d or normal:Length()<.1 then normal=Vector3(0,1,0) end
- local function v(p) g:DefineVertex(p);g:DefineColor(tint);g:DefineNormal(normal);g:DefineTexCoord(Vector2(0,0)) end
- v(a);v(b);v(c);if d then v(a);v(c);v(d) end
+ local normal=up
+ if d then
+  normal=(c-a):CrossProduct(b-a):Normalized()
+  if normal:Length()<.1 then normal=up end
+ end
+ vertex(g,a,tint,normal);vertex(g,b,tint,normal);vertex(g,c,tint,normal)
+ if d then vertex(g,a,tint,normal);vertex(g,c,tint,normal);vertex(g,d,tint,normal) end
 end
 -- Loft sections: height, half-width, half-depth, centre shift X/Z, paint, optional light.
 function M:loft(x,y,z,n,col,sections,turn,box)
@@ -59,15 +69,5 @@ end
 function M.material()
  local m=Material:new();m:SetTechnique(0,cache:GetResource('Technique','Techniques/DiffVCol.xml'))
  m:SetShaderParameter('MatDiffColor',Variant(Color(1,1,1,1)));m.cullMode=CULL_NONE;m.shadowCullMode=CULL_NONE;m:SetTexture(TU_DIFFUSE,cache:GetResource('Texture2D','art/white.png'));m:SetShaderParameter('MatDiffColor',Variant(Color(1.27,1.23,1.25,1)));return m
-end
-function M.floor(root,file)
- local m=Material:new();m:SetTechnique(0,cache:GetResource('Technique','Techniques/Diff.xml'));m.cullMode=CULL_NONE
- m:SetTexture(TU_DIFFUSE,cache:GetResource('Texture2D','art/'..file..'.jpg'));m:SetShaderParameter('MatDiffColor',Variant(file=='amber' and Color(1.24,.91,.72,1) or Color(1.14,1.21,1.31,1)))
- local size=file=='amber' and 56 or 86;local repeatSize=size/(file=='amber' and 48 or 64)
- local obj=M.new(root,'Ground');local g=obj.g
- for _,q in ipairs({{0,0},{1,1},{0,1},{0,0},{1,0},{1,1}}) do
-  g:DefineVertex(Vector3((q[1]-.5)*size,0,(.5-q[2])*size));g:DefineNormal(Vector3(0,1,0));g:DefineTexCoord(Vector2(q[1]*repeatSize-(repeatSize-1)/2,q[2]*repeatSize-(repeatSize-1)/2))
- end
- obj:finish(m,false)
 end
 return M

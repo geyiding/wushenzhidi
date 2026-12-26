@@ -1,6 +1,6 @@
--- A shoreline is clipped against exactly the triangles sampled in Forest.depth.
+-- A shoreline is clipped against exactly the triangles sampled in Terrain.depth.
 -- Only chunks around the camera own drawables. Re-entry uses the same seed.
-local F=require('game.Forest')
+local S=require('game.Scenery')
 local M=require('game.Mesh')
 local A=require('game.Models')
 local V={}
@@ -80,21 +80,37 @@ local function pillar(s,x,z,r,c,roll)
  mushroom(s,x-.57*r,h*.34,z-.52*r,r*.52,r*.32,c,roll,false)
  leaves(s,x-.29*r,h*.9,z-.43*r,r*.38,c,roll)
 end
-local function texture()
- local mat=M.material();mat:SetTexture(TU_DIFFUSE,cache:GetResource('Texture2D','art/ground5.jpg'))
- mat:SetShaderParameter('MatDiffColor',Variant(Color(1.75,1.55,1.75,1)))
+local function texture(map)
+ local mat=M.material();mat:SetTexture(TU_DIFFUSE,cache:GetResource('Texture2D','art/'..(map.id==2 and 'amber' or map.id==4 and 'ground3' or map.floor)..'.jpg'))
+ mat:SetShaderParameter('MatDiffColor',Variant(map.region==1 and Color(1.58,1.22,1.08,1) or map.region==2 and Color(1.31,1.37,1.56,1) or Color(1.75,1.55,1.75,1)))
  return mat
 end
-local function terrain(root,mat,ground,x0,z0)
+local function terrain(root,mat,ground,x0,z0,map,F)
+ local style=S.colors[map.id]
  local s=M.new(root,'Basalt');local top=M.new(root,'Mycelium')
  local grid={};local hasLand,hasRim=false,false
+ -- Mirrored tiles keep the painted edges continuous across the whole map.
+ local function uv(v)
+  local k=math.abs((v/48+.5)%2-1)
+  if map.region>=4 then return .096+k*.81 end
+  return .035+k*.93
+ end
  local function vertex(x,z,d)
   local t=max(.24,min(1,d*.147+.44))*(.92+.13*sin(.46*x+.28*z)+.08*cos(.63*z-.23*x))
   local b=biome(x,z)
   local r=b==2 and 1.44 or b==4 and 1.51 or b==3 and 1.14 or .88
   local g=b==3 and .65 or b==2 and .86 or 1
   local blue=b==4 and .59 or b==3 and 1.42 or b==2 and .78 or 1
-  return {x=x,z=z,d=d,pt=Vector3(x,0,z),uv=Vector2(x/46,-z/46),color=Color(min(1,r*t),min(1,g*t),min(1,blue*t),1)}
+  if map.id~=5 then
+   local band=.5+.5*sin(.033*x+.027*z+map.id)
+   r,g,blue=1,1,1
+   if map.region==1 then g=.72+.26*band;blue=.62+.3*band
+   elseif map.region==2 then r=.62+.3*band;g=.81+.18*band
+   elseif map.id==6 then r=1.5;g=.72+.2*band;blue=.53+.24*band
+   elseif map.region==4 then r=1.18;g=.8+.15*band;blue=.72+.28*band
+   else r=.66+.33*band;g=.75+.2*band end
+  end
+  return {x=x,z=z,d=d,pt=Vector3(x,0,z),uv=Vector2(uv(-x),uv(z)),color=Color(min(1,r*t),min(1,g*t),min(1,blue*t),1)}
  end
  local normal=Vector3(0,1,0)
  local function put(p)
@@ -115,11 +131,11 @@ local function terrain(root,mat,ground,x0,z0)
   end
   edge(a,b);edge(b,c);edge(c,a)
   put(out[1]);put(out[2]);put(out[3]);if out[4] then put(out[1]);put(out[3]);put(out[4]) end
-  local p,q=rim[1],rim[2];local cap=palettes[biome(p.x,p.z)]
+  local p,q=rim[1],rim[2];local cap=map.id==5 and palettes[biome(p.x,p.z)][4] or style[1]
   local function point(v,h) return Vector3(v.x,h,v.z) end
-  s:face(p.pt,q.pt,point(q,-.18),point(p,-.18),cap[4])
-  s:face(point(p,-.18),point(q,-.18),point(q,-1.43),point(p,-1.43),0x263d51,.85+.19*sin(q.x))
-  s:face(point(p,-1.43),point(q,-1.43),point(q,-1.7),point(p,-1.7),0x248b94)
+  s:face(p.pt,q.pt,point(q,-.18),point(p,-.18),cap)
+  s:face(point(p,-.18),point(q,-.18),point(q,-1.43),point(p,-1.43),style[2],.85+.19*sin(q.x))
+  s:face(point(p,-1.43),point(q,-1.43),point(q,-1.7),point(p,-1.7),style[3])
  end
  for i=0,size,2 do for j=0,size,2 do
   local x,z=x0+i,z0+j;local d=F.sample(x/2,z/2)
@@ -132,30 +148,38 @@ local function terrain(root,mat,ground,x0,z0)
  if hasLand then top:finish(ground,false) else top.node:Remove() end
  if hasRim then s:finish(mat,false) else s.node:Remove() end
 end
-local function water(s,x0,z0)
+local function water(s,x0,z0,map,F)
+ local style=S.colors[map.id]
  for i=0,4 do for j=0,4 do
   local x,z=x0+i*4,z0+j*4
   if F.depth(x+2,z+2)<4 then
    local a,b,c,d=Vector3(x,-1.61,z),Vector3(x+4,-1.61,z),Vector3(x+4,-1.61,z+4),Vector3(x,-1.61,z+4)
    local tone=.78+.18*cos(z*.25+x*.16)+.13*sin(x*.35-z*.26)
-   s:face(a,b,c,nil,0x105673,tone);s:face(c,d,a,nil,0x135976,tone*.96)
+   local shade=(math.floor(x*.25)*7+math.floor(z*.25)*3)%5==0 and style[5] or style[4]
+   s:face(a,b,c,nil,shade,tone);s:face(c,d,a,nil,style[4],tone*.96)
   end
  end end
 end
-local function buildChunk(parent,mat,ground,map,i,j)
+local function buildChunk(parent,mat,ground,g,i,j)
+ local map,F=g.map,g.terrain
  local x0,z0=i*size,j*size
  local root=parent:CreateChild('Grove')
- terrain(root,mat,ground,x0,z0)
+ terrain(root,mat,ground,x0,z0,map,F)
  local s=M.new(root,'Understory');local roll=rng(i,j)
- water(s,x0,z0)
+ water(s,x0,z0,map,F)
+ S.track(s,map,x0,z0)
  for _,o in ipairs(map.pillars) do
   local x,z=o[1],o[2]
-  if floor(x/size)==i and floor(z/size)==j then pillar(s,x,z,o[3],palettes[biome(x,z)],roll) end
+  if floor(x/size)==i and floor(z/size)==j then
+   if map.id==5 then pillar(s,x,z,o[3],palettes[biome(x,z)],roll)
+   else S.cover(s,map,x,z,o[3],roll) end
+  end
  end
  for a=0,5 do for b=0,5 do
   local x,z=x0+(a+roll())*size/6,z0+(b+roll())*size/6
   local d=F.depth(x,z);local c=palettes[biome(x,z)]
-  if d< -2.4 and d> -8 and roll()<.54 then
+  if map.id~=5 then S.scatter(s,map,x,z,d,roll)
+  elseif d< -2.4 and d> -8 and roll()<.54 then
    local h=1.4+roll()*3.9;local r=1+roll()*1.4
    s:loft(x,-1.68,z,6,0x172637,{{0,r*1.21},{h*.67,r*.91,r*.82,0,0,0x263e55},{h,r*.58,r*.65,.21,0,c[6]}},roll())
    if roll()<.57 then mushroom(s,x,h-1.82,z,h*.62,r*.83,c,roll,true) end
@@ -192,23 +216,28 @@ local function stations(root,g,mat)
  local s=M.new(root,'Waystones')
  for i,o in ipairs(g.stations) do
   local x,z=o.x,o.z
-  s:disc(x,0,z,2.54,.09,0x1b354a,12);s:disc(x,.1,z,2.27,.035,0x45dad4,12)
+  local edge=S.colors[g.id][2]
+  s:disc(x,0,z,2.54,.09,edge,12);s:disc(x,.1,z,2.27,.035,0x45dad4,12)
   s:disc(x,.14,z,2.1,.04,0x315163,12);s:disc(x,.19,z,1.52,.05,0x518480,8)
   for n=1,8 do
    local a=n*pi/4;s:disc(x+1.76*cos(a),.2,z+1.76*sin(a),.1,.07,0xb6fff1,6)
   end
   for _,d in ipairs({-1,1}) do
    local u,v=x+2*d,z+1.36
-   s:loft(u,0,v,5,0x1b324b,{{0,.58},{.55,.45},{2.5,.29,.36,-.2*d,0,0x3f7474},{2.65,.35,.42,-.2*d,0,0x4efff2},{3.5,.08,.1,-.55*d,0,0x356070}})
+   s:loft(u,0,v,5,edge,{{0,.58},{.55,.45},{2.5,.29,.36,-.2*d,0,0x3f7474},{2.65,.35,.42,-.2*d,0,0x4efff2},{3.5,.08,.1,-.55*d,0,0x356070}})
   end
  end
  for _,v in ipairs(g.map.hazards) do
   local x,z,r=v[1],v[2],v[3]
-  s:disc(x,.005,z,r,.03,0x96df37,20);s:disc(x,.04,z,.92*r,.02,0x487623,20)
+  local hot=g.map.region==4;local cold=g.mode=='cold'
+  local rim=hot and 0xff8423 or cold and 0x85dfff or 0x96df37
+  if not cold then
+   s:disc(x,.005,z,r,.03,rim,20);s:disc(x,.04,z,.92*r,.02,hot and 0xba3618 or 0x487623,20)
+  end
   local roll=rng(x,z)
   for n=1,12 do
    local a=roll()*pi*2;local b=roll()*r*.78
-   s:disc(x+b*cos(a),.06,z+b*sin(a),.08+roll()*.21,.05,0xbaff64,6)
+   s:disc(x+b*cos(a),.06,z+b*sin(a),.08+roll()*.21,.05,cold and 0xc6ffff or hot and 0xffce4e or 0xbaff64,6)
   end
  end
  for i=0,15 do local a=pi*i/8;s:disc(g.escape.x+2.17*cos(a),.01,g.escape.z+2.17*sin(a),.13,.1,0x83ffff,6) end
@@ -216,6 +245,8 @@ local function stations(root,g,mat)
 end
 local function landmarks(root,mat,g)
  local s=M.new(root,'Remnants');local roll=rng(12,17)
+ local F=g.terrain
+ if g.id==5 then
  -- Split hull lodged in the rock at the west port.
  s:loft(-139,-1.6,12,8,0x1d2c44,{{0,3.1,4.2},{4.1,3.4,3.7},{5.6,2.8,3.4,0,0,0x97432d},{5.9,2.9,3.4,0,0,0xff9955}},.35)
  for n=-2,2 do
@@ -263,6 +294,7 @@ local function landmarks(root,mat,g)
    end
   end
  end end
+ else S.fixtures(s,g) end
  -- Purple crystal trails stop short of each cache.
  for _,b in ipairs(g.chests) do
   local path=F.route(b,b.mouth)
@@ -310,22 +342,43 @@ function V.stream(w,g,loading)
  local n=#w.pending
  while #w.pending>0 do
   local v=table.remove(w.pending)
-  v.node=buildChunk(w.scene,w.mat,w.ground,g.map,v.i,v.j)
+  v.node=buildChunk(w.scene,w.mat,w.ground,g,v.i,v.j)
   w.chunks[v.key]=v
   if not loading then break end
-  if #w.pending%2==0 then coroutine.yield(.17+.42*(1-#w.pending/n)) end
+  if g.id==5 or #w.pending%2==0 then coroutine.yield(.17+.42*(1-#w.pending/n)) end
  end
 end
 function V.open(w,g)
  local scene,mat=w.scene,w.mat
- w.chunks={};w.chunkX=nil;w.ground=texture()
+ w.chunks={};w.chunkX=nil;w.ground=texture(g.map)
  V.stream(w,g,true)
  stations(scene,g,mat);coroutine.yield(.62)
  landmarks(scene,mat,g);coroutine.yield(.68)
- w.boxes={}
+ w.salvage={}
+ for i,v in ipairs(g.stashes) do
+  local node=A.device(scene,mat,'salvage')
+  node.position=Vector3(v.x,0,v.z);node.enabled=false;w.salvage[i]=node
+  if i%8==0 then coroutine.yield(.69+.03*i/#g.stashes) end
+ end
+ w.boxes={};w.cages={}
  for i,b in ipairs(g.chests) do
   local box=A.device(scene,mat,'cache');box.position=Vector3(b.x,0,b.z);w.boxes[i]=box
-  if b.kind=='guard' or b.kind=='seal' then
+  if b.lock then
+   local cage=M.new(box,'Prism')
+   for n=1,8 do
+    local a=n*pi/4;local u,v=1.42*cos(a),1.42*sin(a)
+    cage:loft(u,0,v,5,0x4b315e,{{0,.19},{.38,.16,.16,0,0,0x873eaf},{1.39,.082,.082,0,0,0xea74ff},{2.04,.04,.04,-u*.63,-v*.63,0xffceff}})
+   end
+   w.cages[i]=cage:finish(mat)
+   local plates=M.new(box,'Switches')
+   for _,v in ipairs(b.lock.plates) do
+    local u,t=v.x-b.x,v.z-b.z
+    plates:disc(u,.01,t,1.52,.14,0x172335,8)
+    plates:disc(u,.16,t,1.34,.06,0x885598,8)
+    plates:disc(u,.23,t,1.15,.03,0x322145,8)
+   end
+   plates:finish(mat)
+  elseif b.kind=='guard' or b.kind=='seal' then
    local lock=M.new(box,'Seal')
    local c=b.kind=='seal' and 0x73ffff or 0xff7341
    for n=1,4 do local a=n*pi/2
@@ -334,10 +387,14 @@ function V.open(w,g)
    lock:finish(mat)
   end
  end
- for i=1,#g.keys do w.keys[i]=spore(scene,mat) end
+ for i=1,#g.keys do w.keys[i]=g.id==5 and spore(scene,mat) or A.key(scene,mat,false) end
 end
 function V.update(w,g)
  V.stream(w,g,false)
- for i,b in ipairs(g.chests) do w.boxes[i].enabled=b.found and not b.got end
+ for i,v in ipairs(g.stashes) do w.salvage[i].enabled=v.seen and not v.got end
+ for i,b in ipairs(g.chests) do
+  w.boxes[i].enabled=b.found and not b.got
+  if b.lock then w.cages[i].enabled=not b.lock.solved end
+ end
 end
 return V

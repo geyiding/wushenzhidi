@@ -1,0 +1,7 @@
+[2026-12-26 15_46_21_932][342][Script] WAREHOUSE 150/150 thumbnails loaded and selected
+[2026-12-26 15_46_23_240][418][Script] WAREHOUSE pin, page, inspect, sales, save and navigation PASS
+[2026-12-26 15_46_26_905][25][Script] WAREHOUSE clue and map PASS
+[2026-12-26 15_46_54_253][62][Script] WAREHOUSE bag inspect restore PASS
+[2026-12-26 15_47_15_431][352][Script] HAUL 1 field search / return / cargo-only extraction / reload passed
+[2026-12-26 15_47_15_876][377][Script] HAUL single sale / cancellation / double tap / discovery passed
+[2026-12-26 15_47_17_172][454][Script] HAUL all purchases, equipment and saves passed

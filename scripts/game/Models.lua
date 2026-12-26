@@ -3,7 +3,12 @@ local A={}
 local steel,ink,silver,white,orange,cyan,eye=0x46556a,0x152033,0x889da9,0xeee9d6,0xfa8125,0x42f5ff,0xe0ffff
 function A.device(root,mat,kind)
  local s=M.new(root,kind);local c=kind=='cache' and 0xf17cff or kind=='escort' and cyan or orange
- if kind=='hive' then
+ if kind=='salvage' then
+  s:box(0,.32,0,1.37,.64,1.05,0x273745)
+  s:box(0,.64,0,1.44,.2,1.1,0xac6431)
+  for d=-1,1,2 do s:box(d*.44,.39,0,.14,.76,1.14,0xe4b561) end
+  s:box(0,.72,0,.5,.11,.31,0xffe7a4)
+ elseif kind=='hive' then
   s:loft(0,0,0,8,0x773152,{{0,1.45},{.56,1.2},{1.67,.68},{2.27,.28}})
   for i=1,8 do local x,z=math.sin(i*.785),math.cos(i*.785);s:orb(x,.68,z,.32,.49,.31,0xff8546,6) end
   s:orb(0,2,0,.6,.71,.6,0xffce39,7)
@@ -24,9 +29,9 @@ function A.device(root,mat,kind)
  end
  return s:finish(mat)
 end
-function A.actor(root,mat,kind)
+function A.actor(root,mat,kind,gun)
  if kind=='hive' or kind=='relay' or kind=='convoy' then return {body=A.device(root,mat,kind)} end
- local body=root:CreateChild(kind);local s=M.new(body,'Shell');local legs={}
+ local body=root:CreateChild(kind);local s=M.new(body,'Shell');local legs={};local weapon
  if kind=='hunter' then
   s:orb(0,1.03,0,.399,.44,.30,ink)
   s:box(0,1.13,.068,.62,.53,.55,white);s:box(0,.85,0,.62,.15,.45,steel)
@@ -47,9 +52,54 @@ function A.actor(root,mat,kind)
    l:box(0,-.59,0,.286,.341,.33,white);l:box(0,-.46,.147,.245,.22,.129,orange);l:box(0,-.755,.062,.34,.195,.48,ink)
    local leg=l:finish(mat);leg.position=Vector3(i*.196,.839,.096*i);legs[#legs+1]=leg
   end
+  if gun and gun>=7 then
+   local blade=M.new(body,'Melee')
+   blade:box(0,0,.31,.12,.12,gun==8 and 2.4 or 1.17,0x523a31)
+   if gun==7 then
+    for _,d in ipairs({-1,1}) do local u=d*.29-.29
+     blade:box(u,0,.53,.4,.11,.1,orange)
+     blade:box(u,0,.91,.17,.1,.78,0x75ffbf)
+     blade:face(Vector3(u-.09,0,1.25),Vector3(u+.09,0,1.25),Vector3(u,0,1.59),nil,white)
+    end
+   elseif gun==8 then
+    blade:box(0,0,1.53,.36,.15,.24,orange)
+    for _,d in ipairs({-1,1}) do
+     blade:face(Vector3(0,.13,1.47),Vector3(d*.23,0,1.72),Vector3(0,0,2.64),nil,d==1 and white or 0xffce79)
+    end
+   else
+    blade:box(0,0,1.07,.94,.28,.52,steel)
+    for _,d in ipairs({-1,1}) do
+     blade:box(d*.48,0,1.07,.19,.23,.75,orange)
+     blade:box(d*.62,0,1.07,.12,.14,.88,white)
+    end
+   end
+   weapon=blade:finish(mat);weapon.position=Vector3(.296,1.16,.28)
+  elseif gun==4 then
+   s:box(.296,1.16,.75,.36,.34,1.25,ink)
+   for j=0,3 do s:box(.296,1.16,.65+j*.2,.42,.42,.09,0xaf6eff) end
+   for _,d in ipairs({-1,1}) do
+    s:box(.296+d*.19,1.19,1.48,.11,.15,.68,silver)
+    s:orb(.296+d*.19,1.19,1.84,.093,.096,.11,0xe4aaff,6)
+   end
+  elseif gun==5 then
+   s:box(.296,1.16,1,.27,.25,1.68,ink)
+   s:box(.296,1.31,1.27,.1,.08,1.05,cyan)
+   for d=-1,1,2 do for j=1,4 do
+    s:box(.296+d*.19,1.18,.65+j*.2,.11,.19,.14,j%2==0 and cyan or silver)
+   end end
+  elseif gun==6 then
+   s:box(.296,1.15,.9,.52,.48,1.37,steel)
+   for j=0,3 do s:box(.296,1.16,.64+j*.23,.57,.54,.13,j%2==0 and orange or ink) end
+   s:box(.296,1.15,1.56,.66,.63,.39,ink)
+   s:box(.296,1.15,1.77,.44,.42,.065,0xff631b)
+   s:box(.296,1.15,1.82,.27,.26,.06,0xffcb66)
+  else
   s:box(.296,1.156,.691,.287,.269,1.37,ink);s:box(.296,1.226,.708,.32,.192,.798,steel)
   s:box(.296,1.34,.843,.189,.064,.557,cyan);s:box(.296,1.35,.49,.12,.15,.33,ink)
   s:box(.296,1.162,1.34,.22,.21,.33,silver);s:box(.296,1.165,1.51,.218,.196,.091,cyan)
+  if gun==2 then for d=-1,1,2 do s:box(.296+d*.19,1.17,1.27,.14,.19,.6,orange) end
+  elseif gun==3 then s:box(.296,1.17,1.74,.17,.16,.77,steel);s:box(.296,1.17,2.09,.19,.19,.12,0xff5062) end
+  end
  else
   local titan=kind=='titan';local big=titan or kind=='gunner';local trim=big and 0xff4927 or cyan
   local armor=big and 0xcd9456 or 0xc6bbb0
@@ -71,7 +121,7 @@ function A.actor(root,mat,kind)
   end
   if titan then body.scale=Vector3(2.14,2.14,2.14) elseif not big then body.scale=Vector3(.82,.82,.82) end
  end
- return {body=body,mesh=s:finish(mat),legs=legs}
+ return {body=body,mesh=s:finish(mat),legs=legs,weapon=weapon}
 end
 function A.key(root,mat,loot)
  local s=M.new(root,'Cipher');local edge=loot and 0x6f398d or 0x99511e;local tint=loot and 0xdf83ff or 0xffc33e

@@ -14,7 +14,7 @@ local function logic()
  assert(C.trade(s,'reset',0) and C.summary(s).points==2)
  for i=1,6 do for k=1,i<4 and 5 or 3 do assert(C.trade(s,'upgrade',i)) end;assert(not C.trade(s,'upgrade',i)) end
  local stat=C.stats(s);assert(stat.hp==200 and stat.shield==155 and stat.dmg==50 and stat.wait<1 and stat.regen==16)
- local g=E.new(8,s);g.p.z=-16;E.step(g,.016,{});assert(g.reveal);g.reveal=false;g.timer=.01;E.step(g,.016,{});assert(g.timeout and g.phase=='lost' and not C.reward(s,g))
+ local g=E.new(8,s);g.p.x=g.loot.x;g.p.z=g.loot.z;E.step(g,.016,{});assert(g.reveal);g.reveal=false;g.timer=.01;E.step(g,.016,{});assert(g.timeout and g.phase=='lost' and not C.reward(s,g))
  g=E.new(1,s);g.phase='win';assert(C.reward(s,g) and not C.reward(s,g))
  print('CAMPAIGN cap, funds, skill, timeout and reward checks passed')
 end
@@ -35,7 +35,11 @@ local function run()
  print('WSQA pause, input, confirm and cancel passed')
  a.save.coins=500;click('shop');click('buy2');assert(a.offer and #D.buttons==2);click('cancel');assert(a.save.coins==500);click('buy2');click('ok');Game.action(a,'ok');assert(a.save.gun==2 and a.save.coins==180)
  click('camp');click('gear');click('equip1');click('camp');click('visit1');click('launch');ready();local player=a.run.p;player.hp=1;player.shield=0
- local drone=a.run.foes[1];drone.x=player.x+.2;drone.z=player.z;drone.cd=0;wait(2);assert(a.screen=='lost' and a.save.sun==0)
+ -- The landing is safe now. Wake a real encounter before forcing contact damage.
+ local pack=a.run.packs[1];player.x=pack.x;player.z=pack.z;wait(1)
+ local drone
+ for _,v in ipairs(a.run.foes) do if v.kind=='drone' then drone=v;break end end
+ assert(drone);drone.x=player.x+.2;drone.z=player.z;drone.cd=0;wait(2);assert(a.screen=='lost' and a.save.sun==0)
  click('launch');ready();assert(a.run.p.hp==100 and a.run.count==0 and a.run.elapsed<.5)
  local file=File(prefix..'1.json',FILE_WRITE);file:WriteString(cjson.encode({version=1,serial=71,sun=2,void=1,kills=40,sound=false}));file:Close()
  local s=Save.load(prefix);assert(s.sun==2 and s.void==1 and not s.sound and s.kills==40 and C.next(s)==5 and C.stats(s).shield==80 and s.version==2);s.sun=12;assert(Save.write(s));s.sun=13;assert(Save.write(s));local path=prefix..(s.serial%2)..'.json'

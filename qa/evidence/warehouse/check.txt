@@ -1,0 +1,17 @@
+migration + invalid pin check passed
+Drops per 10000	salvage	5300,2800,1410,430,55,5
+Drops per 10000	cache	1900,3000,3000,1700,380,20
+Drops per 10000	puzzle	0,900,3750,3850,1400,100
+Drops per 10000	guard	0,600,2950,4350,1950,150
+Unique goods, min/max credits and connected salvage boxes	150	4	7413	193
+Weapon	1	脉冲步枪	脉冲弹	26	PASS
+Weapon	2	散射炮	霰弹	50	PASS
+Weapon	3	轨道枪	钨芯弹	87	PASS
+Weapon	4	弧光链枪	电弧弹	33	PASS
+Weapon	5	霜针冲锋枪	冰针弹	21	PASS
+Weapon	6	熔爆重炮	高爆弹	83	PASS
+Weapon	7	双刃匕首	双刃	35	PASS
+Weapon	8	裂阵长枪	枪锋	93	PASS
+Weapon	9	破城战斧	重刃	165	PASS
+HAUL PASS: no combat buffs, sales, migration, death, interrupted search and departure
+Lua 5.4 compile 43

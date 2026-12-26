@@ -1,0 +1,87 @@
+{
+    "version": 2,
+    "script": "C:/Users/Administrator/Desktop/无神之地/qa/treasure_view.lua",
+    "result": "PASS",
+    "duration_ms": 2137,
+    "frames_completed": 100,
+    "phases": {
+        "load": {
+            "result": "PASS",
+            "errors": []
+        },
+        "init": {
+            "result": "PASS",
+            "errors": []
+        },
+        "run": {
+            "result": "PASS",
+            "errors": []
+        },
+        "scene": {
+            "result": "PASS",
+            "errors": [],
+            "node_count": 129,
+            "component_count": 104,
+            "scene_exists": true
+        }
+    },
+    "state_snapshots": [
+        {
+            "frame": 1,
+            "phase": "init",
+            "nodes": 0,
+            "components": 0,
+            "hash": 0,
+            "frame_time_ms": 244.49839782714845
+        },
+        {
+            "frame": 10,
+            "phase": "run",
+            "nodes": 55,
+            "components": 41,
+            "hash": 4195231031,
+            "frame_time_ms": 16.603599548339845
+        },
+        {
+            "frame": 50,
+            "phase": "run",
+            "nodes": 63,
+            "components": 46,
+            "hash": 1227738218,
+            "frame_time_ms": 17.38920021057129
+        },
+        {
+            "frame": 100,
+            "phase": "run",
+            "nodes": 63,
+            "components": 46,
+            "hash": 1227738218,
+            "frame_time_ms": 16.765600204467775
+        }
+    ],
+    "scene_stalled": false,
+    "max_frame_time_ms": 87.94319915771485,
+    "update_defined": false,
+    "component_census": {
+        "Octree": 1,
+        "Zone": 1,
+        "Camera": 1,
+        "Light": 1,
+        "CustomGeometry": 100
+    },
+    "test_result": "NOT_RUN",
+    "test_assertions": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0
+    },
+    "test_issues": [],
+    "missing_resources": [],
+    "missing_engine_resources": [],
+    "summary": {
+        "lua_errors": 0,
+        "resource_errors": 0,
+        "engine_errors": 0,
+        "total_errors": 0
+    }
+}
