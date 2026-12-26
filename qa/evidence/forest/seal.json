@@ -1,0 +1,87 @@
+{
+    "version": 2,
+    "script": "qa_seal.lua",
+    "result": "PASS",
+    "duration_ms": 2029,
+    "frames_completed": 94,
+    "phases": {
+        "load": {
+            "result": "PASS",
+            "errors": []
+        },
+        "init": {
+            "result": "PASS",
+            "errors": []
+        },
+        "run": {
+            "result": "PASS",
+            "errors": []
+        },
+        "scene": {
+            "result": "PASS",
+            "errors": [],
+            "node_count": 105,
+            "component_count": 80,
+            "scene_exists": true
+        }
+    },
+    "state_snapshots": [
+        {
+            "frame": 1,
+            "phase": "init",
+            "nodes": 0,
+            "components": 0,
+            "hash": 0,
+            "frame_time_ms": 228.3157958984375
+        },
+        {
+            "frame": 10,
+            "phase": "run",
+            "nodes": 49,
+            "components": 35,
+            "hash": 3797358283,
+            "frame_time_ms": 21.0447998046875
+        },
+        {
+            "frame": 47,
+            "phase": "run",
+            "nodes": 57,
+            "components": 40,
+            "hash": 3265844641,
+            "frame_time_ms": 16.640899658203126
+        },
+        {
+            "frame": 94,
+            "phase": "run",
+            "nodes": 57,
+            "components": 40,
+            "hash": 3265844641,
+            "frame_time_ms": 17.297000885009767
+        }
+    ],
+    "scene_stalled": false,
+    "max_frame_time_ms": 69.76909637451172,
+    "update_defined": false,
+    "component_census": {
+        "Octree": 1,
+        "Zone": 1,
+        "Camera": 1,
+        "Light": 1,
+        "CustomGeometry": 76
+    },
+    "test_result": "NOT_RUN",
+    "test_assertions": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0
+    },
+    "test_issues": [],
+    "missing_resources": [],
+    "missing_engine_resources": [],
+    "summary": {
+        "lua_errors": 0,
+        "resource_errors": 0,
+        "engine_errors": 0,
+        "total_errors": 0
+    }
+}

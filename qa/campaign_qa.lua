@@ -24,6 +24,13 @@ function DrawTest() Game.render(a) end
 local function finish(msg) hold=true;print('CAMPAIGN '..f..' '..msg) end
 -- Movement-only navigation for acceptance runs. Never changes world or player state.
 local function drive(g)
+ if g.map.forest then
+  local target=not g.cache.got and g.cache or E.goal(g)
+  local forest=require('game.Forest')
+  if g.qaGoal~=target then g.qaPath=assert(forest.route(g.p,target));g.qaGoal=target end
+  local turn=forest.waypoint(g.p,g.qaPath)
+  return {x=turn.x-g.p.x,z=turn.z-g.p.z,pulse=g.target~=nil}
+ end
  local p=g.p;local goal=E.goal(g);local m=g.map;local cmd={}
  local collect=not g.cache.got and (g.id~=8 or g.phase=='evac')
  if collect then goal=g.cache end

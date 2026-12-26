@@ -1,5 +1,6 @@
 -- World space is XZ. Only this simulation owns damage, drops and phase transitions.
 local E={}
+local Forest=require('game.Forest')
 local abs,cos,sin,sqrt,max,min,pi=math.abs,math.cos,math.sin,math.sqrt,math.max,math.min,math.pi
 local C=require('game.Career')
 E.planets=require('game.Atlas')
@@ -14,6 +15,7 @@ end
 local function sound(g,k) g.events[#g.events+1]={sound=k} end
 local function notice(g,s) g.notice=s;g.message=2.1 end
 local function slide(g,p,dx,dz,r)
+ if g.map.forest then return Forest.move(p,dx,dz,r) end
  local x,z=p.x+dx,p.z+dz
  for _,v in ipairs(g.map.pillars) do
   local a,b,l=unit(x-v[1],z-v[2]); local fence=.78+r
@@ -22,6 +24,7 @@ local function slide(g,p,dx,dz,r)
  p.x=max(-g.map.X,min(g.map.X,x));p.z=max(-g.map.Z,min(g.map.Z,z))
 end
 local function clear(g,a,b)
+ if g.map.forest then return Forest.clear(a,b) end
  local dx,dz,l=unit(b.x-a.x,b.z-a.z)
  for _,v in ipairs(g.map.pillars) do
   local x,z=v[1]-a.x,v[2]-a.z; local dot=dx*x+dz*z
@@ -51,7 +54,8 @@ function E.new(id,save)
   serial=0,kills=0,count=0,keys={},foes={},fx={},bolts={},events={},message=0,wave=4,base=stats.dmg,cold=0,progress=0}
  for i,k in ipairs(m.keys) do g.keys[i]=pt(k) end
  for i,v in ipairs(m.guards) do spawn(g,v[1],v[2],i%3==0 and 'gunner' or 'drone') end
- if m.mode=='final' then boss(g)
+ if m.forest then Forest.begin(g,save);Forest.encounters(g,spawn)
+ elseif m.mode=='final' then boss(g)
  elseif m.mode=='rush' then drop(g,g.keys[1]);g.message=0
  elseif m.mode=='convoy' then g.car=spawn(g,g.keys[1].x,0,'convoy');g.dest=2
  elseif m.mode=='escort' then g.car=pt(m.keys[1]);g.dest=2
@@ -60,7 +64,7 @@ function E.new(id,save)
 end
 function E.visible(g,i)
  local k=g.mode
- return g.phase=='keys' and not g.keys[i].got and (k=='keys' or k=='cold' or k=='vent' or ((k=='link' or k=='trail') and i==g.count+1))
+ return g.phase=='keys' and not g.keys[i].got and (k=='keys' or k=='cold' or k=='vent' or k=='trail' or (k=='link' and i==g.count+1))
 end
 function E.goal(g)
  if g.phase=='keys' then
@@ -74,7 +78,7 @@ function E.label(g)
  if g.phase=='keys' then
   local m=g.mode
   if m=='convoy' then return '追击押运机' elseif m=='escort' then return '护送勘探车 '..(g.dest-2)..'/4' end
-  return ({keys='收集秘钥',cold='热井蓄能',hive='摧毁巢柱',trail='追踪孢子',link='上传信号',vent='脉冲泄压',final='拆除屏障'})[m]..' '..g.count..'/'..#g.keys
+  return ({keys='收集秘钥',cold='热井蓄能',hive='摧毁巢柱',trail='收集孢子',link='上传信号',vent='脉冲泄压',final='拆除屏障'})[m]..' '..g.count..'/'..#g.keys
  end
  return ({boss='击败守卫',loot='拾取秘宝',evac='前往撤离点'})[g.phase] or '远征结束'
 end
@@ -137,7 +141,9 @@ local function enemies(g,dt)
   else
    v.flash=max(0,v.flash-dt);v.stun=max(0,v.stun-dt)
    local x,z,l=unit(p.x-v.x,p.z-v.z)
-   if v.kind=='convoy' or v.locked then -- controlled by the current mission
+   if g.map.forest and l>17 then
+    v.warn=nil -- local encounters stay in their own glade
+   elseif v.kind=='convoy' or v.locked then -- controlled by the current mission
    elseif v.kind=='relay' or v.kind=='hive' then
     v.cd=v.cd-dt
     if v.cd<=0 and #g.foes<12 then spawn(g,v.x,v.z+1,'drone');v.cd=6 end
@@ -153,19 +159,22 @@ local function enemies(g,dt)
     if drone and l<1.18 and v.cd<=0 then damage(g,14);v.cd=1.1;slide(g,v,-x*.85,-z*.85,.35)
     elseif not drone and l<10.8 and v.cd<=0 and clear(g,v,p) then telegraph(g,v) end
    end
-   for j=1,(drone or v.kind=='gunner') and i-1 or 0 do
+   for j=1,(not g.map.forest or l<=17) and (drone or v.kind=='gunner') and i-1 or 0 do
     local u=g.foes[j];local a,b,d=unit(v.x-u.x,v.z-u.z);if d<1.36 and not titan then slide(g,v,a*dt*3,b*dt*3,.35) end
    end
   end
  end
  for i=#g.bolts,1,-1 do
   local b=g.bolts[i];b.t=b.t-dt;b.x=b.x+b.vx*dt;b.z=b.z+b.vz*dt
-  for _,v in ipairs(g.map.pillars) do if (b.x-v[1])^2+(b.z-v[2])^2<.6 then b.t=0 end end
+  if g.map.forest then
+   if Forest.depth(b.x,b.z)<=0 then b.t=0 end
+  else for _,v in ipairs(g.map.pillars) do if (b.x-v[1])^2+(b.z-v[2])^2<.6 then b.t=0 end end end
   if b.t>0 and dist(b,p)<.62 then damage(g,b.d);b.t=0 end
   if b.t<=0 then table.remove(g.bolts,i) end
  end
 end
 local function waves(g,dt)
+ if g.map.forest then Forest.encounters(g,spawn);return end
  if g.mode=='hive' and g.phase=='keys' then return end
  g.wave=g.wave-dt
  if g.wave>0 or #g.foes>=(g.phase=='boss' and 3 or 7) then return end
@@ -176,7 +185,8 @@ local function waves(g,dt)
 end
 local function objectives(g,dt,fired)
  local p,m=g.p,g.mode
- if not g.cache.got and dist(p,g.cache)<1.7 then
+ if g.map.forest then Forest.explore(g,fired,notice,sound,emit)
+ elseif not g.cache.got and dist(p,g.cache)<1.7 then
   g.cache.got=true;sound(g,'pickup');notice(g,'找到档案，撤离后额外获得 70 信用点')
  end
  for _,v in ipairs(g.map.hazards) do
@@ -214,7 +224,7 @@ local function objectives(g,dt,fired)
     if g.count==#g.keys then
      if g.map.boss then boss(g);notice(g,g.map.boss..'已苏醒') else drop(g,v) end
     elseif m=='keys' then notice(g,g.count==1 and '秘钥激活，射速提升' or '秘钥共鸣，暴击加快')
-    elseif m=='trail' then notice(g,'新的孢子正在发光') else notice(g,'已激活，前往下一处') end
+    elseif m=='trail' then notice(g,'已收集孢子  '..g.count..' / 5') else notice(g,'已激活，前往下一处') end
     break
    end
   end end
@@ -253,7 +263,7 @@ function E.step(g,dt,cmd)
   p.shield=min(p.maxShield,p.shield+g.stats.heal)
   g.pulse=5.5;g.shake=.12;emit(g,'ring',p.x,p.z,.55,{size=6.6});sound(g,'shockwave');g.bolts={}
   for _,v in ipairs(g.foes) do
-   if dist(v,p)<6.6 then
+   if dist(v,p)<6.6 and (not g.map.forest or clear(g,p,v)) then
     hit(g,v,g.stats.pulse,true)
     if v.kind=='gunner' or v.kind=='drone' then v.stun=1.3;v.warn=nil;local a,b=unit(v.x-p.x,v.z-p.z);slide(g,v,a*1.6,b*1.6,.35) end
    end

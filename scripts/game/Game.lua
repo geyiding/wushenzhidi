@@ -8,6 +8,8 @@ local HUD=require('ui.HUD')
 local Numbers=require('ui.NumberFont')
 local Loot=require('ui.LootReveal')
 local C=require('game.Career')
+local Forest=require('game.Forest')
+local Chart=require('ui.ForestMap')
 local Game={}
 local function change(a,screen)
  a.screen=screen;a.offer=nil;a.flash=nil;a.reading=nil;a.joy=nil;a.lock=.16;a.dash=nil;a.pulse=nil;D.buttons={}
@@ -47,8 +49,8 @@ function Game.action(a,key)
   elseif key~='back' and key~='cancel' then return end
   a.offer=nil;a.lock=.21;D.buttons={};S.play('ui_click');return
  end
- if key=='primary' then key=({title='camp',camp='map',map='launch',pause='resume',guide='home',win='next',lost='launch',confirm='pause',ending='camp'})[s]
- elseif key=='back' then key=({play='pause',pause='resume',guide='home',confirm='pause',camp='home',win='next',lost='camp',ending='camp'})[s] or (rooms[s] and 'camp') end
+ if key=='primary' then key=({title='camp',camp='map',map='launch',pause='resume',survey='resume',guide='home',win='next',lost='launch',confirm='pause',ending='camp'})[s]
+ elseif key=='back' then key=({play='pause',pause='resume',survey='resume',guide='home',confirm='pause',camp='home',win='next',lost='camp',ending='camp'})[s] or (rooms[s] and 'camp') end
  if not key then return end
  if key=='dash' or key=='pulse' then if s=='play' then a[key]=true end;return end
  S.play('ui_click')
@@ -67,6 +69,16 @@ function Game.action(a,key)
   change(a,key)
  elseif key=='guide' then change(a,'guide')
  elseif key=='launch' and (s=='map' or s=='lost') then launch(a)
+ elseif key=='survey' and s=='play' and a.run.map.forest then
+  S.stop();change(a,'survey')
+ elseif key=='unpin' and s=='survey' then
+  a.run.pin=nil;a.run.path=nil;a.flash=nil;a.lock=.15
+ elseif act=='warp' and s=='survey' then
+  local ok,msg=Forest.travel(a.run,i)
+  if ok then
+   a.loading=coroutine.create(function() W.warp(a.run) end)
+   a.progress=0;a.transit=true;a.pool=Numbers.CreateFloatPool(42);S.play('objective');change(a,'landing')
+  else a.flash=msg;a.untilTime=a.time+1.6 end
  elseif key=='pause' then S.stop();change(a,'pause')
  elseif key=='resume' then change(a,'play')
  elseif key=='ask' then change(a,'confirm')
@@ -84,6 +96,7 @@ function Game.pointer(a,id,x,y,press)
   if a.loot:IsActive() then Game.action(a,'primary');return end
   local action=D.pick(x,y)
   if action then Game.action(a,action);return end
+  if a.screen=='survey' and a.lock<=0 then Chart.mark(a,x,y);return end
   if a.screen=='play' and not a.joy and x<D.w*.65 and a.lock<=0 then a.joy={x=x,y=y,dx=0,dy=0,id=id} end
  end
  local j=a.joy;if j and j.id==id then
@@ -103,6 +116,7 @@ local function poll(a)
  if a.joy and not held[a.joy.id] then a.joy=nil end;a.held=held
  local key=function(k) return input:GetKeyPress(k) end
  if key(KEY_ESCAPE) or key(KEY_P) then Game.action(a,'back')
+ elseif key(KEY_M) and (a.screen=='survey' or a.screen=='play' and a.run.map.forest) then Game.action(a,a.screen=='survey' and 'resume' or 'survey')
  elseif key(KEY_RETURN) then Game.action(a,'primary')
  elseif a.screen=='map' and (key(KEY_LEFT) or key(KEY_RIGHT)) then Game.action(a,'site'..((a.id+(key(KEY_LEFT) and 8 or 0))%10+1))
  elseif key(KEY_SPACE) or key(KEY_LSHIFT) then Game.action(a,a.screen=='play' and 'dash' or 'primary')
@@ -120,7 +134,7 @@ function Game.update(a,dt,cmd)
  if a.screen=='landing' then
   local ok,progress=coroutine.resume(a.loading);assert(ok,progress)
   if coroutine.status(a.loading)=='dead' then
-   a.loading=nil;change(a,a.background and 'pause' or 'play')
+   a.loading=nil;a.transit=nil;change(a,a.background and 'pause' or 'play')
   else a.progress=progress end
   return
  end
@@ -143,7 +157,7 @@ function Game.update(a,dt,cmd)
 end
 function Game.render(a)
  D.start()
- if a.screen=='play' then HUD.draw(a) elseif a.screen=='loot' then a.loot:Draw(a.vg,0,0,D.w,D.h) else Menu.render(a) end
+ if a.screen=='play' then HUD.draw(a) elseif a.screen=='survey' then Chart.draw(a) elseif a.screen=='loot' then a.loot:Draw(a.vg,0,0,D.w,D.h) else Menu.render(a) end
  if a.error then D.box(D.w/2-117,5,234,31);D.text('存档失败，进度仅本次有效',D.w/2,20,15,D.red) end
  D.finish()
 end

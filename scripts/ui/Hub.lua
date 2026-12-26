@@ -70,11 +70,11 @@ local function map(a)
  local left=m.region*2-1
  for j=0,1 do local i=left+j;B('site'..i,A[i].name,x+16+j*(pw/2-12),y+53,pw/2-20,44,id==i) end
  local yy=y+122
- T((id%2==1 and '主线' or '支线')..'   ·   '..(C.done(s,id) and '已撤离' or '未完成')..'   ·   '..(s['box'..id]>0 and '已搜箱' or '遗留箱 0/1'),x+20,yy,15,ice,'left')
+ T((id%2==1 and '主线' or '支线')..'   ·   '..(C.done(s,id) and '已撤离' or '未完成')..'   ·   '..(m.forest and '密藏 '..C.discovered(s.forestMask)..'/8' or s['box'..id]>0 and '已搜箱' or '遗留箱 0/1'),x+20,yy,15,ice,'left')
  T(m.brief,x+20,yy+29,16,white,'left',true)
  if not v then
   T(m.hint,x+20,yy+57,15,gray,'left');D.line(x+19,yy+80,x+pw-19,yy+80,gray,77)
-  T('最快撤离    '..(s['best'..id]>0 and s['best'..id]..' 秒' or '暂无纪录'),x+20,yy+104,15,gray,'left')
+  T('最快撤离    '..(C.best(s,id)>0 and C.best(s,id)..' 秒' or '暂无纪录'),x+20,yy+104,15,gray,'left')
  end
  local ry=y+ph-(v and 112 or 148);local icon=v and 59 or 86
  D.glow(x+63,ry,64,gold,90);D.img(m.icon..'.png',x+19,ry-icon/2,icon,icon,1,true)
@@ -166,7 +166,7 @@ local function records(a)
    T(m.brief,x+17,y+94,15,gray,'left')
    local u=x+bw-117
    if C.done(s,j) then offer(a,'claim',j,u,y+15,104,44,'领取') else B('visit'..j,'查看',u,y+15,104,44,true) end
-   if s['best'..j]>0 then T(s['best'..j]..' 秒',u+52,y+95,15,white) end
+   if C.best(s,j)>0 then T(C.best(s,j)..' 秒',u+52,y+95,15,white) end
   end
  else
   local n=C.summary(s);T('已收集  '..n.found..' / 25      成套伤害  +'..n.sets*2,w/2,top+90,18,gold,nil,true)

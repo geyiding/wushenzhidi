@@ -35,7 +35,7 @@ function M.render(a)
  if s=='landing' then
   sky(a.time);local sz=math.min(292,h*.42,w*.65)
   D.glow(cx,cy-44,sz*.76,ice,95);D.img(E.planets.images[a.run.map.region]..'.png',cx-sz/2,cy-44-sz/2,sz,sz,1,true)
-  T('正在降落  ·  '..a.run.map.name,cx,cy+sz/2,21,white,nil,true);D.bar(cx-118,cy+sz/2+32,236,9,a.progress,ice);return
+  T((a.transit and '正在传送  ·  ' or '正在降落  ·  ')..a.run.map.name,cx,cy+sz/2,21,white,nil,true);D.bar(cx-118,cy+sz/2+32,236,9,a.progress,ice);return
  end
  if s=='guide' then art() end
  if s=='play' then return end
@@ -58,7 +58,7 @@ function M.render(a)
   if won then
    local r=a.reward;D.glow(cx,cy-123,99,gold,123);D.img(g.map.icon..'.png',cx-65,cy-175,130,111,1,true)
    T(g.map.loot..'  +1'..(r.first and '     技能点 +1' or ''),cx,cy-40,20,gold,nil,true)
-   T('信用点 +'..r.coins..'     合金 +'..r.metal..(g.cache.got and '     档案 +1' or ''),cx,cy-4,17,ice)
+   T('信用点 +'..r.coins..'     合金 +'..r.metal..(g.map.forest and '    密藏 '..g.opened..'/8' or g.cache.got and '     档案 +1' or ''),cx,cy-4,17,ice)
    T(g.map.story,cx,cy+39,math.min(15,(pw-32)/utf8.len(g.map.story)),white)
    T(r.first and (a.id==1 and '伤害 +4   ·   已开放霜裂冰原' or a.id==3 and '护盾 +20   ·   已开放菌光深林' or '新委托奖励可领取') or '战利品已入库',cx,cy+73,16,gold)
   else

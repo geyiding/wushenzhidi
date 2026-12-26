@@ -1,0 +1,24 @@
+[2026-12-26 13_20_29_567][375][Script] FOREST 蓝萤行囊 t=23 caches=1 spores=0 kills=2
+[2026-12-26 13_20_35_257][709][Script] FOREST spore t=45 caches=1 spores=1 kills=3
+[2026-12-26 13_20_37_333][831][Script] FOREST 树洞遗物 t=53 caches=2 spores=1 kills=6
+[2026-12-26 13_20_41_188][1057][Script] FOREST 沉船 t=68 caches=2 spores=1 kills=11
+[2026-12-26 13_20_44_316][1243][Script] FOREST 沉船航志 t=80 caches=3 spores=1 kills=12
+[2026-12-26 13_20_51_279][1653][Script] FOREST spore t=107 caches=3 spores=2 kills=16
+[2026-12-26 13_20_53_913][1809][Script] FOREST 月瀑封匣 t=117 caches=4 spores=2 kills=19
+[2026-12-26 13_20_58_991][2109][Script] FOREST 北岭 t=137 caches=4 spores=2 kills=19
+[2026-12-26 13_21_01_496][2256][Script] FOREST 花粉样本 t=147 caches=5 spores=2 kills=19
+[2026-12-26 13_21_07_662][2612][Script] FOREST spore t=170 caches=5 spores=3 kills=21
+[2026-12-26 13_21_13_462][2946][Script] FOREST 蜂王宝库 t=192 caches=6 spores=3 kills=27
+[2026-12-26 13_21_18_645][3242][Script] FOREST 高地 t=212 caches=6 spores=3 kills=29
+[2026-12-26 13_21_24_862][3606][Script] FOREST 赤伞矿脉 t=236 caches=7 spores=3 kills=36
+[2026-12-26 13_21_29_337][3865][Script] FOREST spore t=253 caches=7 spores=4 kills=38
+[2026-12-26 13_21_35_114][4199][Script] FOREST 渡口封匣 t=275 caches=8 spores=4 kills=44
+[2026-12-26 13_21_44_140][4717][Script] FOREST 湖心 t=309 caches=8 spores=4 kills=49
+[2026-12-26 13_21_44_503][4737][Script] FOREST spore t=311 caches=8 spores=5 kills=49
+[2026-12-26 13_21_45_182][4777][Script] FOREST seed t=311 caches=8 spores=5 kills=49
+[2026-12-26 13_21_48_800][4987][Script] FOREST evac t=324 caches=8 spores=5 kills=52
+[2026-12-26 13_21_48_800][4987][Script] FOREST ALL 8 CACHES, 5 SPORES, 5 STATIONS, SEED, EXTRACTION AND SAVE RELOAD PASSED
+[2026-12-26 13_19_42_684][67][Script] FOREST survey input and travel passed
+[2026-12-26 13_19_49_642][4][Script] CAMPAIGN cap, funds, skill, timeout and reward checks passed
+[2026-12-26 13_19_51_060][82][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 13_19_52_633][175][Script] WSQA death, retry, corrupt slot fallback passed
