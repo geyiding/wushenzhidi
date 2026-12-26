@@ -1,227 +1,286 @@
+local Rules=require('game.RunRules')
+local Weapon=require('ui.Armory')
 local D=require('ui.Draw')
-local A=require('game.Atlas')
+local K=require('ui.Chrome')
+local U=require('ui.Deck')
 local C=require('game.Career')
+local A=require('game.Atlas')
+local T=require('game.Treasure')
+local Facilities=require('ui.Facilities')
 local H={}
-local Treasure=require('game.Treasure')
-local T,B=D.text,D.button
-local gold,ice,white,gray,ink=D.gold,D.ice,D.white,D.gray,D.ink
-local names={ship='逐光号',shop='黑市商店',skills='猎人技能',gear='装备工坊',board='悬赏任务',vault='任务图鉴',map='远征星图'}
-local nav={'ship','gear','shop','skills','board','vault'}
-local function header(a,title)
- local w=D.w;local s=a.save;local v=D.tall
- D.fade(0,0,w,90,0x030912,252,0,true)
- B(a.screen=='camp' and 'home' or 'camp',a.screen=='camp' and '标题' or '营地',14,12,72,42)
- T(title,v and 97 or 111,32,v and 19 or 25,white,'left',true)
- T('信用点  '..s.coins,w-16,v and 20 or 32,v and 14 or 17,gold,'right',true)
- T('合金  '..s.metal,w-(v and 16 or 176),v and 42 or 32,v and 14 or 17,ice,'right',true)
-end
+local gold,ice,white,gray,ink=U.gold,U.cyan,U.white,U.gray,U.ink
+local text,B=D.text,K.button
+local min,max,cos,sin,pi=math.min,math.max,math.cos,math.sin,math.pi
+local regions={0xffb851,0x72dfff,0x72ffb2,0xff7242,0xbd9fff}
+
 local function camp(a)
- local s=a.save;local n=C.summary(s);local w,h,v=D.w,D.h,D.tall;local id=C.next(s);local m=A[id]
- local pw=v and math.min(w-28,440) or 277;local x=v and (w-pw)/2 or w-pw-24
- local iw=v and math.min(w,(h-345)*1.51) or math.min(x+28,(h-26)*1.58);local ih=iw*566/865
- local cx=v and (w-iw)/2 or (x+28-iw)*.5;local cy=v and 60 or (h-ih-44)/2
- D.rect(0,0,w,h,ink);D.img('camp.jpg',0,0,w,h,.34);D.img('camp.jpg',cx,cy,iw,ih)
- D.fade(cx,cy+ih*.84,iw,ih*.16,ink,0,255,true)
- if not v then D.fade(cx+iw-70,cy,72,ih,ink,0,255) end
- header(a,'暮沙营地')
- B('stash','仓库',v and 183 or 248,12,76,42,true)
- local tags={{'ship',.31,.325,.32,.34},{'gear',.828,.39,.24,.19},{'shop',.17,.79,.27,.21},{'skills',.526,.79,.14,.19},{'board',.824,.67,.23,.18},{'vault',.364,.91,.18,.13}}
- for i,b in ipairs(tags) do
-  local u,z=cx+iw*b[2],cy+ih*b[3];local name=names[b[1]];local bw=v and 70 or 98;local bh=v and 27 or 33
-  D.hit(b[1],u-iw*b[4]/2,z-ih*b[5]*.38,iw*b[4],ih*b[5]);D.hit(b[1],u-bw/2,z-bh,bw,bh+10)
-  D.box(u-bw/2,z-bh,bw,bh,0x081d2e,ice,222,6);T(name,u,z-bh/2,v and 13 or 16,white,nil,true)
-  D.line(u,z,u,z+10,ice,249,1.5);D.glow(u,z+12,16,ice,172);D.diamond(u,z+12,4,ice)
-  if i==5 and n.jobs>0 or i==4 and n.points>0 then D.circle(u+bw/2-3,z-bh+3,5,gold,255) end
+ local w,h,t,bar,area=U.layout();local s=a.save;local n=C.summary(s)
+ local id=C.next(s);local m=A[id]
+ local bw=t and w-24 or min(336,w*.285);local bh=t and min(256,area*.39) or min(area-56,492)
+ local px=t and 12 or w-bw-24;local py=t and h-bh-13 or bar+(area-bh)/2
+ local sw=t and w or px+36
+ local room=t and py-bar or area
+ local sh=min(room,sw*.595)
+ if room-sh<52 then sh=room end
+ local extra=room-sh
+ D.rect(0,0,w,h,ink)
+ local ax,ay,iw,ih=U.stage('camp',0,bar,sw,sh,.5,.54,.5,.54)
+ if not t then D.fade(px-60,bar,96,sh,ink,0,248) end
+ D.fade(0,bar+sh-62,sw,62,ink,0,extra>8 and 250 or 90,true)
+ U.dust(a.time,sw,sh+bar,gold)
+ if extra>=52 then
+  local ww=t and w-24 or px-30
+  local mid=bar+sh+extra*.48
+  local stat=C.stats(s);local ph=min(183,extra-10)
+  local ax=13;local by=mid-ph*.5
+  U.stage('armory',ax,by,ww,ph,.358,.66,.245,.73,1.19)
+  D.fade(ax,by,ww*.75,ph,ink,43,251)
+  D.fade(ax+ww*.74,by,ww*.26,ph,ink,251,237)
+  D.line(ax,by,ax+ww,by,ice,106)
+  D.line(ax,by+ph,ax+ww,by+ph,ice,106)
+  local size=min(ww*.49,ph*1.95)
+  local cx=ax+ww*.245
+  D.glow(cx,mid,size*.72,stat.tint,112)
+  Weapon(s.gun,cx,mid,size*.92,ph*.86)
+  local tx=ax+ww*.526
+  if ph>106 then text('当前装备',tx,mid-36,13,gray,'left') end
+  text(stat.weapon,tx,mid-10,17,gold,'left',true)
+  text('伤害 '..stat.dmg..'    护盾 '..stat.shield,tx,mid+13,14,white,'left')
+  if ph>125 then text('前往工坊  ›',tx,mid+42,14,ice,'left',true)
+  else text('›',ax+ww-16,mid,23,ice) end
+  D.hit('gear',ax,by,ww,ph)
  end
- local by=v and h-117 or h-66;local ph=v and math.min(by-ih-73,243) or 382;local y=v and (by+60+ih-ph)*.5 or h*.48-ph*.5
- D.box(x,y,pw,ph,0x0c1d2b,0x809aac,246,15);D.line(x+21,y,x+85,y,gold,255,3)
- local mid=x+pw/2;T(n.sets==5 and '星海典藏家' or n.stars==5 and '自由远征' or '下一站',x+18,y+24,16,ice,'left',true)
- T('星印  '..n.stars..' / 5',x+pw-19,y+24,15,gold,'right')
- local h1=v and 0 or 134
- if not v then D.glow(mid,y+104,99,gold,76);D.img(A.images[m.region]..'.png',mid-66,y+39,132,132,1,true) end
- T(m.name,mid,y+57+h1,v and 21 or 25,white,nil,true)
- T(m.brief,mid,y+84+h1,15,gray)
- if ph>(v and 198 or 300) then T('搜刮 '..Treasure.total(s)..'/150    待领 '..n.jobs..'    技能点 '..n.points,mid,y+ph-(v and 82 or 106),15,gold) end
- B('visit'..id,'前往星图',x+15,y+ph-(v and 59 or 73),pw-30,v and 46 or 52,true)
- local span=v and 3 or 6;local bw=(w-24)/span
- for i,k in ipairs(nav) do B(k,names[k],15+((i-1)%span)*bw,by+((i-1)//span)*53,bw-6,46) end
+ -- Pins use source coordinates so the flight deck, merchant, hunter,
+ -- display pedestal and mission table stay inside the live hit regions.
+ local tags={{'ship',.211,.265},{'gear',.759,.305},{'shop',.156,.76},
+             {'skills',.405,.854},{'board',.849,.806},{'vault',.569,.609}}
+ for i,p in ipairs(tags) do
+  local bw2=t and 75 or 111;local ht=t and 32 or 39
+  local x=max(9+bw2/2,min((t and w or px-10)-bw2/2,ax+p[2]*iw))
+  local y=max(bar+ht+18,min(bar+sh-22,ay+ih*p[3]))
+  if t then
+   x=w*({.166,.814,.135,.369,.864,.601})[i]
+   y=bar+sh*({.262,.323,.762,.884,.815,.60})[i]
+  end
+  local k=p[1]
+  D.hit(k,x-bw2*.53,y-ht-12,bw2*1.06,ht+26)
+  D.line(x,y-12,x,y+7,ice,250,1.7);D.glow(x,y+7,18,ice,175);D.diamond(x,y+7,4,ice,255,ink)
+  D.box(x-bw2/2,y-ht-12,bw2,ht,0x0b2131,0x7dbdd4,230,7)
+  D.line(x-bw2*.36,y-ht-12,x-bw2*.36+17,y-ht-12,gold,255,2)
+  text(U.titles[k],x,y-ht/2-12,t and 14 or 17,white,nil,true)
+  if (k=='board' and n.jobs>0) or (k=='skills' and n.points>0) then D.circle(x+bw2/2-3,y-ht-9,6,0xff6845) end
+ end
+ U.panel(px,py,bw,bh,gold)
+ local cx=px+bw*.5
+ text(n.stars<5 and '下一站' or '自由远征',px+16,py+25,16,gold,'left',true)
+ text('星印  '..n.stars..' / 5',px+bw-16,py+25,15,white,'right')
+ local r=t and min(44,bh*.157) or min(bh*.186,bw*.31)
+ local u=t and px+bw*.175 or cx;local y=t and py+bh*.383 or py+bh*.345
+ U.planet(m.region,u,y,r,a.time,regions[m.region])
+ local titleX=t and px+bw*.64 or cx
+ text(m.name,titleX,t and y-13 or py+bh*.607,t and 22 or 26,U.ivory,nil,true)
+ text(m.brief,titleX,t and y+16 or py+bh*.688,min(t and 14 or 16,bw*(t and .61 or .9)/utf8.len(m.brief)),white)
+ local stats=py+bh-(t and 83 or 98)
+ U.rule(px+18,stats-16,bw-36)
+ text('搜刮 '..T.total(s)..'/150    待领 '..n.jobs..'    技能点 '..n.points,cx,stats,14,gray)
+ U.action('visit'..id,'前往星图',px+14,py+bh-(t and 60 or 69),bw-28,t and 47 or 53)
 end
+
 local function map(a)
- local w,h,v=D.w,D.h,D.tall;local id=a.id;local m=A[id];local s=a.save
- header(a,'远征星图')
- local pw=v and math.min(440,w-28) or 335;local ph=v and 318 or 451;local x=v and (w-pw)/2 or w-pw-35;local y=v and h-12-ph or h/2-ph/2+18
- local sw=v and w or x;local hh=(v and y or h)-74;local sy=hh*.5+62
- for i=1,4 do D.circle(sw*.5,sy,sw*(.14+.083*i),0x5496bc,72,1,hh*(.09+.081*i)) end
- local coords={{.2,.26},{.5,.185},{.8,.33},{.67,.72},{.28,.69}}
- local lastX,lastY
- for i,p in ipairs(coords) do
-  local cx,cy=sw*p[1],62+hh*p[2];if lastX then for j=1,24 do local k=j/25;D.circle(cx+(lastX-cx)*k,cy+(lastY-cy)*k,1.6,ice,166) end end
-  lastX,lastY=cx,cy
- end
- for i,p in ipairs(coords) do
-  local cx,cy=sw*p[1],62+hh*p[2];local active=i==m.region;local r=math.min(sw*.119,hh*.137)*(active and 1.12 or .9)
-  D.glow(cx,cy,r*1.5,active and gold or ice,89);D.img(A.images[i]..'.png',cx-r,cy-r,2*r,2*r,C.open(s,i*2-1) and 1 or .62,true)
-  if active then
-   D.circle(cx,cy,r+4,gold,216,1.6);D.circle(cx,cy,r+9,gold,80,1)
-   for j=1,4 do local angle=a.time*.25+j*1.571;D.diamond(cx+math.cos(angle)*(r+5),cy+math.sin(angle)*(r+5),4,gold) end
-  end
-  D.hit('site'..(i*2-1),cx-r,cy-r,2*r,2*r+26);T(A.worlds[i],cx,cy+r+(v and 17 or 25),v and 15 or 18,active and gold or white,nil,true)
- end
- D.box(x,y,pw,ph,0x0d1e30,0x537b96,245,16);D.line(x+21,y,x+102,y,ice,255,3)
- T(m.world,x+18,y+28,22,gold,'left',true);T('图鉴  '..C.set(s,m.region)..' / 5',x+pw-19,y+28,15,gray,'right')
- local left=m.region*2-1
- for j=0,1 do local i=left+j;B('site'..i,A[i].name,x+16+j*(pw/2-12),y+53,pw/2-20,44,id==i) end
- local yy=y+122
- T((id%2==1 and '主线' or '支线')..'   ·   '..(C.done(s,id) and '已撤离' or '未完成')..'   ·   '..'密藏 '..C.discovered(s[m.maskKey])..'/8',x+20,yy,15,ice,'left')
- T(m.brief,x+20,yy+29,16,white,'left',true)
- if not v then
-  T(m.hint,x+20,yy+57,15,gray,'left');D.line(x+19,yy+80,x+pw-19,yy+80,gray,77)
-  T('最快撤离    '..(C.best(s,id)>0 and C.best(s,id)..' 秒' or '暂无纪录'),x+20,yy+104,15,gray,'left')
- end
- local ry=y+ph-(v and 112 or 148);local icon=v and 59 or 86
- D.glow(x+63,ry,64,gold,90);D.img(m.icon..'.png',x+19,ry-icon/2,icon,icon,1,true)
- T(m.loot..'  × '..s[m.icon],x+icon+34,ry-12,18,gold,'left',true)
- T(id==1 and '首获伤害 +4' or id==3 and '首获护盾 +20' or '首次撤离获技能点',x+icon+34,ry+15,15,ice,'left')
- if C.open(s,id) then B('launch','降落出击',x+16,y+ph-65,pw-32,48,true)
- else T('先完成'..A[id-(id%2==0 and 1 or 2)].name,x+pw/2,y+ph-40,17,gold) end
-end
-local function offer(a,act,i,x,y,w,h,label)
- local q,reason=C.quote(a.save,act,i)
- if q then B(act..i,label or q.cost,x,y,w,h,true) else T(reason,x+w/2,y+h/2,15,gray) end
-end
-local function tabs(a,y)
- local s=a.save;local x=D.w/2;local bw=math.min(161,(D.w-20)/5)
- for i=1,5 do local u=x+(i-3)*bw;local active=a.region==i
-  D.hit('region'..i,u-bw/2,y,bw,59)
-  D.box(u-bw/2+2,y,bw-4,57,active and 0x204356 or 0x10202f,active and ice or 0x416076)
-  if not D.tall then D.img(A.images[i]..'.png',u-bw/2+8,y+5,46,46,1,true) end
-  T(A.worlds[i],u+(D.tall and 0 or 21),y+19,D.tall and 14 or 17,active and gold or white,nil,true)
-  T(C.set(s,i)..' / 5',u+(D.tall and 0 or 21),y+41,13,gray)
- end
-end
-local function skill(a)
- local w,h,v=D.w,D.h,D.tall;local s=a.save;local n=C.summary(s);local bw=math.min((w-38)/2,335);local top=(h-526)*.5+49
- T('首通一处获得 1 点    ·    可用 '..n.points..' 点',w/2,top,17,gold,nil,true)
- for i,d in ipairs(C.skills) do
-  local col=(i-1)%2;local row=(i-1)//2;local x=w/2+(col-1)*bw+(col==0 and -5 or 5);local y=top+38+row*131
-  local level=s['s'..i];local color=({gold,ice,0xd995ff})[row+1]
-  D.box(x,y,bw,116,0x0d2032,color,233,11);D.img('talent'..i..'.jpg',x+9,y+8,38,38)
-  T(d[1]..'  '..level..'/2',x+55,y+26,17,color,'left',true)
-  T(d[2],x+bw/2,y+57,15,white);offer(a,'learn',i,x+10,y+71,bw-20,39,'学习  ·  1 点')
-  if col==0 then D.line(w/2-5,y+56,w/2+5,y+56,color,244,2) end
- end
- offer(a,'reset',0,w/2-89,top+438,178,44,'免费重置')
-end
-local function facility(a)
- local s=a.save;local w,h,v=D.w,D.h,D.tall;local ship=a.screen=='ship';local shop=a.screen=='shop';local stat=C.stats(s)
- local bw=v and math.min(422,w-26) or 433;local x=v and (w-bw)/2 or w/2-13;local cy=h/2+28
- local pic=ship and 'vessel.jpg' or shop and 'vendor.jpg' or 'bench.jpg';local ux=v and w/2 or (x+12)/2
- if not v then
-  D.glow(ux,cy-16,258,ice,94);D.box(ux-193,cy-213,386,423,0x091628,0x58788a,232,17)
-  D.img(pic,ux-179,cy-199,358,335,1,true)
-  if ship then T('逐光号   /   货舱与引擎',ux,cy-156,16,ice);T('基础运力  '..(3+s.u4)..' 合金',ux,cy+99,16,gray) end
-  T(ship and '远征支援' or shop and '夜市掮客   ·   洛恩' or stat.weapon,ux,cy+151,21,gold,nil,true)
-  T(shop and '武器购入后自动装备' or ship and '升级后在下一次出击生效' or ('伤害 '..stat.dmg..'    生命 '..stat.hp..'    护盾 '..stat.shield),ux,cy+184,16,gray)
- elseif h>695 then
-  local ph=math.min(220,h-588)
-  D.img(pic,ux-ph*.75,67,ph*1.5,ph,1,true)
- end
- local y=v and math.max(75,h-508) or cy-228
- if shop then
-  local melee=a.arms==2
-  B('arms1','热武器',x,y,bw/2-4,39,not melee)
-  B('arms2','冷兵器',x+bw/2+4,y,bw/2-4,39,melee)
-  for row=1,5 do
-   local i=melee and row+6 or row+1
-   local gun=C.weapons[i];local p=y+44+(row-1)*51
-   if gun then
-    local force=C.damage(s,i)
-    D.box(x,p,bw,48);D.line(x+6,p+10,x+6,p+38,gun[8],255,3)
-    T(gun[1]..'  '..C.ammo[i]..'  '..force..'伤',x+14,p+14,15,gun[8],'left',true)
-    T(gun[6],x+14,p+34,13,gray,'left')
-    if s['own'..i]>0 then
-     if s.gun==i then T('已装备',x+bw-68,p+24,16,ice)
-     else B('equip'..i,'装备',x+bw-129,p+4,119,40) end
-    else offer(a,'buy',i,x+bw-129,p+4,119,40) end
-   end
-  end
-  if melee then
-   T('近身自动挥击，无需换弹',x+bw/2,y+238,16,ice)
-   T('与枪械共用武器强化等级',x+bw/2,y+265,14,gray)
-  end
-  D.box(x,y+300,bw,46);T('补给箱   ·   5 合金',x+17,y+323,15,ice,'left');offer(a,'supply',0,x+bw-129,y+303,119,40)
-  local r=a.region;local p=y+351;D.box(x,p,bw,126,0x161b31,0x967cb8)
-  B('region'..((r+3)%5+1),'上一个',x+12,p+12,90,41);B('region'..(r%5+1),'下一个',x+bw-102,p+12,90,41)
-  T(A.worlds[r]..'  ·  补缺',x+bw/2,p+32,17,white,nil,true)
-  D.img('buy'..r..'.png',x+23,p+57,60,60);T(A.items[r]..'    '..C.set(s,r)..'/5',x+bw/2+42,p+65,16,gold,nil,true)
-  offer(a,'collect',r,x+110,p+80,bw-126,40);return
- end
- local title=ship and '舰载模块' or stat.weapon..'    伤害 '..stat.dmg..'    生命 '..stat.hp..'    盾 '..stat.shield
- T(title,x+bw/2,y+16,17,ice,nil,true)
- if not ship then
-  for i,d in ipairs(C.weapons) do
-   local u=x+(i-1)%3*bw/3;local row=y+35+((i-1)//3)*47
-   local owned=i==1 or s['own'..i]>0
-   if s.gun==i then D.box(u+2,row,bw/3-4,42,0x26485a,d[8]);T(d[1],u+bw/6,row+21,16,d[8],nil,true)
-   else B(owned and 'equip'..i or 'browse'..(i>=7 and 2 or 1),owned and d[1] or (i==5 and '购霜针枪' or '购'..d[1]),u+2,row,bw/3-4,42) end
+ local w,h,t,bar,area=U.layout();local s=a.save;local id=a.id;local m=A[id]
+ local pw=t and min(w-22,493) or min(w*.343,405)
+ local ph=t and min(340,area*.535) or min(508,area-40)
+ local x=t and (w-pw)/2 or w-pw-23;local y=t and h-ph-10 or bar+(area-ph)/2
+ local sw=t and w or x;local sh=t and y-bar-7 or area
+ D.rect(0,0,w,h,ink)
+ local space=t and sh+20 or area
+ U.stage('bridge',0,bar,w,space,.50,.50,t and .5 or .35,.51,t and 1.15 or 1.38)
+ D.rect(0,bar,w,space,0x061023,76)
+ D.fade(0,bar+space*.65,w,space*.35,ink,0,183,true)
+ U.dust(a.time,w,space,0xdbeeff)
+ local pts={{.20,.32},{.49,.205},{.8,.32},{.68,.735},{.296,.715}}
+ for i=1,4 do D.circle(sw*.49,bar+sh*.49,sw*(.09+.093*i),0x64c3dc,53,1,sh*(.08+.095*i)) end
+ for i=1,4 do
+  local p,q=pts[i],pts[i+1]
+  for j=0,35 do local f=j/35
+   local u,z=sw*(p[1]+f*(q[1]-p[1])),bar+sh*(p[2]+f*(q[2]-p[2]))
+   D.circle(u,z,j%5==0 and 2 or 1,C.open(s,i*2+1) and gold or gray,152)
   end
  end
- for j=1,3 do
-  local i=ship and j+3 or j;local d=C.mods[i];local n=s['u'..i];local p=y+(ship and 53 or 179)+(j-1)*(ship and 119 or 100)
-  D.box(x,p,bw,ship and 107 or 96);T(d[1]..'   '..n..' / '..(ship and 3 or 5),x+15,p+28,18,gold,'left',true)
-  local val=({26+(s.sun>0 and 4 or 0)+C.summary(s).sets*2+4*s.u1,stat.hp,stat.shield,3+s.u4,stat.regen,stat.wait})[i]
-  local function fmt(b) return i==6 and string.format('%.2f 秒',b) or tostring(b) end
-  T(d[2]..'  '..fmt(val)..(n<(ship and 3 or 5) and ' → '..fmt(val+d[3]) or ''),x+15,p+73,15,white,'left')
-  local q=C.quote(s,'upgrade',i)
-  if q then T(q.price..' 信用点  '..q.metal..' 合金',x+bw-14,p+27,14,gray,'right') end
-  offer(a,'upgrade',i,x+bw-115,p+47,101,45,'升级')
+ for i,p in ipairs(pts) do
+  local u,v=sw*p[1],bar+sh*p[2];local chosen=i==m.region
+  local r=min(sw*.119,sh*.15)*(chosen and 1.13 or .86)
+  if chosen then U.planet(i,u,v,r,a.time,regions[i])
+  else D.glow(u,v,r*1.6,regions[i],74);D.img(A.images[i]..'.png',u-r,v-r,2*r,2*r,C.open(s,2*i-1) and 1 or .72,true) end
+  U.label(A.worlds[i],u,v+r+(t and 15 or 20),chosen and gold or white,t and 14 or 19)
+  D.hit('site'..(2*i-1),u-r,v-r,2*r,2*r+24)
  end
+ U.panel(x,y,pw,ph,regions[m.region])
+ local cx=x+pw/2;local left=m.region*2-1
+ text(m.world,x+15,y+23,21,U.ivory,'left',true)
+ text('密藏  '..C.discovered(s[m.maskKey])..' / 8',x+pw-16,y+23,15,ice,'right')
+ for j=0,1 do
+  local number=left+j
+  B('site'..number,A[number].name,x+13+j*(pw/2-9),y+44,pw/2-17,39,id==number)
+ end
+ text(m.brief,cx,y+105,16,white,nil,true)
+ if not t then text(m.hint,cx,y+132,15,gray) end
+ local ry=t and y+143 or y+188
+ local size=t and 43 or 77
+ D.img(m.art,x+15,ry-size/2,size,size,1,true)
+ text(m.loot..'   × '..s[m.icon],x+size+24,ry-10,17,gold,'left',true)
+ text((id%2==1 and '主线' or '支线')..' · '..(C.done(s,id) and (C.best(s,id)>0 and '最快 '..C.best(s,id)..' 秒' or '已撤离') or id==1 and '首获伤害 +4' or id==3 and '首获护盾 +20' or '首次撤离获技能点'),x+size+24,ry+13,14,ice,'left')
+ local bottom=y+ph-12
+ local row=bottom-(t and 90 or 134)
+ if not t then
+  U.rule(x+16,y+244,pw-32)
+  text('本地珍宝',x+18,y+270,17,gold,'left',true)
+  text('点击查看',x+pw-17,y+270,14,gray,'right')
+ end
+ for j=0,2 do
+  local obj=T.items[id*15-j];local dx=x+pw*(.205+.295*j);local sz=t and min(58,ph-218) or min(89,pw*.244)
+  D.glow(dx,row,sz*.77,obj.color,120)
+  K.icon(obj,dx,row,sz);D.hit('catalog'..obj.id,dx-sz/2,row-sz/2,sz,sz)
+ end
+ if C.open(s,id) then
+  local rank=math.min(a.rank or 1,Rules.unlocked(s,id))
+  B('plan',Rules.contracts[a.contract] and '已接委托' or '远征计划',x+13,bottom-44,pw*.4,44)
+  U.action('launch',Rules.levels[rank].name..'出击',x+21+pw*.4,bottom-44,pw*.6-34,44)
+ else text('先完成'..A[id-(id%2==0 and 1 or 2)].name,cx,bottom-21,17,gold) end
 end
-local function records(a)
- local w,h,v=D.w,D.h,D.tall;local s=a.save;local r=a.region;local i=r*2-1;local board=a.screen=='board';local top=h*.5-220
- local bw=math.min(w-24,721);local x=w/2-bw/2
- tabs(a,top)
- if board then
-  T('首次撤离每处可领   120 信用点   ·   2 合金',w/2,top+92,16,ice,nil,true)
-  for j=i,i+1 do
-   local y=top+125+(j-i)*155;local m=A[j];D.box(x,y,bw,138)
-   D.img(m.icon..'.png',x+14,y+12,52,52,1,true);T(m.name,x+77,y+37,20,gold,'left',true)
-   T(m.brief,x+17,y+94,15,gray,'left')
-   local u=x+bw-117
-   if C.done(s,j) then offer(a,'claim',j,u,y+15,104,44,'领取') else B('visit'..j,'查看',u,y+15,104,44,true) end
-   if C.best(s,j)>0 then T(C.best(s,j)..' 秒',u+52,y+95,15,white) end
-  end
+
+local function board(a)
+ local w,h,t,bar,area=U.layout();local r=a.region;local s=a.save
+ local pw=t and min(w-26,511) or min(443,w*.41);local px=t and (w-pw)/2 or w-pw-26
+ local tabH=t and 74 or 90
+ local ph=t and min(315,area*.51) or min(366,area-138)
+ local y=t and h-ph-12 or bar+(area-tabH-ph)/2+tabH
+ D.rect(0,0,w,h,ink)
+ local space=t and y-10-bar or area
+ U.stage('bounty',0,bar,w,space,.34,.52,t and .46 or .34,.52)
+ D.fade(0,bar,w,space*.45,ink,124,0,true)
+ D.fade(0,bar+space*.58,w,space*.42,ink,0,235,true)
+ if not t then D.fade(px-154,bar,w-px+154,area,ink,0,208) end
+ local rad=t and min(34,space*.13) or min(67,area*.128)
+ local tx=t and w-rad*2-191 or 42;local cy=t and bar+space-tabH-rad-14 or h-rad-34
+ local labelX=tx+rad*2+20
+ if t then
+  D.fade(0,cy-36,w*.86,72,ink,10,189)
+  U.label(A.worlds[r]..' · 悬赏',w-21,cy-11,U.ivory,19,'right')
+  U.label('完成远征后领取赏金',w-21,cy+14,white,14,'right')
  else
-  local n=C.summary(s);T('已收集  '..n.found..' / 25      成套伤害  +'..n.sets*2,w/2,top+90,18,gold,nil,true)
-  for j=1,5 do
-   local k=i+(j-1)%2;local y=top+110+(j-1)*56;local item=j==5;local file=item and 'buy'..r or j>2 and 'archive' or A[k].icon
-   local done=item and s['buy'..r]>0 or (not item and (j<3 and C.done(s,k) or j>2 and s['box'..k]>0))
-   local title=item and A.items[r] or j>2 and A[k].name..'档案' or A[k].loot
-   D.box(x,y,bw,52,0x0d2032,done and gold or 0x416076,230);D.img(file..'.png',x+11,y+5,42,42,done and 1 or .48,true)
-   T(title,x+65,y+26,16,done and gold or white,'left',true)
-   if done and j>2 and j<=4 then B('read'..k,'阅读',x+bw-104,y+4,95,44)
-   elseif done then T('已入藏',x+bw-57,y+26,15,ice) else B(item and 'shop' or 'visit'..k,item and '去补缺' or j>2 and '去搜箱' or '去寻宝',x+bw-104,y+4,95,44) end
-  end
-  B('stash','搜刮仓库',x+8,top+397,131,44,true)
-  T('已发现  '..Treasure.total(s)..'/150',x+bw-18,top+420,16,ice,'right')
-  T(n.sets==5 and '星海典藏家   ·   旧藏已集齐' or '每集齐一颗星球的五件藏品，基础伤害 +2',w/2,top+470,15,ice)
+  U.label(A.worlds[r]..' · 悬赏',labelX,cy-12,U.ivory,26,'left')
+  U.label('完成远征后回到任务台领取赏金',labelX,cy+16,white,16,'left')
+ end
+ U.planet(r,tx+rad,cy,rad,a.time,regions[r])
+ D.fade(px,y-tabH-18,pw,tabH+14,ink,0,225,true)
+ U.sites(a,px,y-tabH-11,pw,tabH)
+ for j=0,1 do
+  local id=r*2-1+j;local m=A[id];local top=y+j*(ph+12)/2;local ch=(ph-12)/2
+  local done=C.done(s,id);local paid=s['paid'..id]>0
+  U.panel(px,top,pw,ch,done and gold or ice)
+  local size=ch*.44
+  D.glow(px+size*.5+15,top+ch*.33,size*.77,gold,89)
+  D.img(m.art,px+15,top+ch*.33-size/2,size,size,1,true)
+  text((j==0 and '主线' or '支线')..'   ·   '..m.loot,px+size+26,top+ch*.21,14,ice,'left')
+  text(m.name,px+size+26,top+ch*.43,20,U.ivory,'left',true)
+  U.rule(px+14,top+ch*.61,pw-28)
+  text(m.brief,px+15,top+ch*.74,15,white,'left')
+  local note=paid and (C.best(s,id)>0 and '最快撤离 '..C.best(s,id)..' 秒' or '已完成悬赏') or '120 信用点  ·  2 合金'
+  text(note,px+15,top+ch*.902,14,gold,'left')
+  if paid then text('已领取',px+pw-59,top+ch*.35,15,gray)
+  else B(done and 'claim'..id or 'visit'..id,done and '领取' or '查看',px+pw-93,top+ch*.35-21,79,42,done) end
  end
 end
+
+local function vault(a)
+ local w,h,t,bar,area=U.layout();local r=a.region;local s=a.save
+ local pw=t and min(w-22,485) or min(w*.353,409)
+ local x=t and (w-pw)/2 or 22
+ local ph=t and min(296,area*.473) or min(area-48,480)
+ local y=t and h-ph-10 or bar+(area-ph)/2
+ local j=a.exhibit or 1
+ local head=t and 68 or 89
+ local foot=t and 51 or 67
+ local function entry(n)
+  local id=r*2-1+(n-1)%2;local m=A[id]
+  if n==5 then return 'objects/buy'..r..'.png',A.items[r],s['buy'..r]==1,'shop','去补缺' end
+  if n>2 then
+   local found=s['box'..id]==1
+   return 'objects/archive.png',m.name..'档案',found,(found and 'read' or 'visit')..id,found and '阅读' or '去搜箱'
+  end
+  return m.art,m.loot,C.done(s,id),'visit'..id,'去寻宝'
+ end
+ local file,name,owned=entry(j)
+ local cx=t and w*.5 or w*.636
+ local detail=t and 77 or 106
+ local limit=t and y-12 or h-31
+ local dh=limit-detail-bar
+ U.scene('workshop.jpg',2.2,.63)
+ if t then
+  local ih=y-bar;local iw=max(ih*2.2,w*1.75)
+  D.img('workshop.jpg',w*.55-iw*.615,bar+ih*.42-iw*.168,iw,iw/2.2)
+  D.fade(0,y-55,w,57,ink,0,224,true);D.rect(0,y,w,h-y,ink)
+ end
+ local size=min(dh*.85,w*(t and .466 or .318))
+ local cy=bar+dh*.5
+ local stageY=cy+sin(a.time*1.36)*3
+ local col=j<=2 and gold or j==5 and 0xebb0ff or ice
+ D.glow(cx,cy,size*.75,col,130)
+ D.circle(cx,cy+size*.46,size*.36,col,174,1.5,size*.048)
+ D.circle(cx,cy+size*.46,size*.30,col,125,1,size*.039)
+ D.img(file,cx-size*.5,stageY-size*.5,size,size,1,true)
+ local dw=min(t and w-24 or w*.48,456)
+ U.panel(cx-dw/2,limit-detail,dw,detail,ice,233)
+ text(name..'   ·   '..(owned and '已入藏' or '未收集'),cx,limit-detail*.68,t and 17 or 21,gold,nil,true)
+ local n=C.summary(s)
+ text('任务图鉴 '..n.found..'/25     本星 '..C.set(s,r)..'/5     伤害 +'..n.sets*2,cx,limit-detail*.3,t and 14 or 16,white)
+ U.panel(x,y,pw,ph)
+ U.sites(a,x+7,y+4,pw-14,head-7)
+ local step=(ph-head-foot)/5
+ for i=1,5 do
+  local f,title,done,key,label=entry(i);local top=y+head+(i-1)*step
+  local sz=min(step-6,57)
+  if j==i then D.fade(x+4,top,pw-8,step,gold,58,0);D.line(x+5,top+2,x+5,top+step-2,gold,247,3) end
+  D.hit('exhibit'..i,x+6,top,pw-113,step)
+  D.img(f,x+13,top+(step-sz)/2,sz,sz,done and 1 or .68,true)
+  text(title,x+sz+22,top+step*.5,t and 14 or 16,j==i and gold or white,'left',true)
+  local bh=min(step-3,40)
+  if done and (i<=2 or i==5) then text('已入藏',x+pw-55,top+step*.5,14,ice)
+  else B(key,label,x+pw-99,top+(step-bh)/2,87,bh,j==i) end
+  U.rule(x+12,top+step,pw-24)
+ end
+ local yy=y+ph-foot*.5
+ B('stash','搜刮仓库',x+13,yy-20,124,40,true)
+ text('已发现 '..T.total(s)..'/150',x+pw-16,yy,15,ice,'right')
+end
+
+local pages={camp=camp,map=map,vault=vault,board=board,ship=Facilities.ship,skills=Facilities.skills,gear=Facilities.gear,shop=Facilities.shop}
+function H.has(s) return pages[s]~=nil end
 function H.draw(a)
- if a.screen=='camp' then camp(a);return elseif a.screen=='map' then map(a);return end
- header(a,names[a.screen])
- if a.screen=='skills' then skill(a) elseif a.screen=='vault' or a.screen=='board' then records(a) else facility(a) end
+ local w,h,_,bar=U.layout()
+ pages[a.screen](a)
+ U.bar(a)
  if a.reading then
   D.buttons={};local bw=math.min(D.w-26,410);local cx,cy=D.w/2,D.h/2;local lines=A.logs[a.reading]
-  D.rect(0,0,D.w,D.h,0x020811,213);D.box(cx-bw/2,cy-180,bw,360,ink,ice,254,14)
-  T(A[a.reading].name..'  ·  遗留档案',cx,cy-141,15,ice);T(lines[1],cx,cy-93,23,gold,nil,true)
-  for j=2,4 do T(lines[j],cx,cy-38+(j-2)*38,17,white) end
+  D.rect(0,0,D.w,D.h,0x020811,213);U.panel(cx-bw/2,cy-180,bw,360,ice,254)
+  text(A[a.reading].name..'  ·  遗留档案',cx,cy-141,15,ice);text(lines[1],cx,cy-93,23,gold,nil,true)
+  for j=2,4 do text(lines[j],cx,cy-38+(j-2)*38,17,white) end
   B('close','合上档案',cx-104,cy+95,208,51,true)
  elseif a.offer then
-  D.buttons={};local w,h=D.w,D.h;local bw=math.min(370,w-32);local x,y=(w-bw)/2,h/2-108
-  D.rect(0,0,w,h,0x040b15,193);D.box(x,y,bw,216,ink,gold,255,15);T(a.offer.name,x+bw/2,y+49,21,gold,nil,true)
-  T(a.offer.cost,x+bw/2,y+98,17,white);B('cancel','取消',x+16,y+146,bw/2-24,49);B('ok','确认',x+bw/2+8,y+146,bw/2-24,49,true)
- elseif a.flash and a.time<a.untilTime then D.box(D.w/2-144,60,288,40,ink,ice,255);T(a.flash,D.w/2,80,16,white) end
+  D.buttons={}
+  local q=a.offer;local bw=min(401,w-32);local x=w/2-bw/2
+  local art=q.action=='buy' or q.action=='collect'
+  local ph=art and 332 or 219;local y=h/2-ph/2
+  D.rect(0,0,w,h,0x040b15,203);U.panel(x,y,bw,ph,gold,252)
+  if art then
+   D.glow(w/2,y+93,130,gold,90)
+   if q.action=='buy' then Weapon(q.idx,w/2,y+93,bw*.8,145)
+   else D.img('objects/buy'..q.idx..'.png',w/2-75,y+18,150,150,1,true) end
+  end
+  text(q.name,w/2,y+ph-(art and 141 or 154),21,gold,nil,true)
+  text(q.cost,w/2,y+ph-(art and 104 or 108),17,white)
+  B('cancel','取消',x+16,y+ph-66,bw/2-24,49);B('ok','确认',x+bw/2+8,y+ph-66,bw/2-24,49,true)
+ elseif a.flash and a.time<a.untilTime then D.box(w/2-144,bar+6,288,40,ink,ice,255);text(a.flash,w/2,bar+26,16,white) end
 end
-function H.has(s) return names[s] or s=='camp' end
 return H

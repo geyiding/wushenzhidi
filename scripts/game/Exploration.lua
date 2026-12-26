@@ -1,3 +1,4 @@
+local Packs=require('game.Encounters')
 local T=require('game.Treasure')
 local Terrain=require('game.Terrain')
 local Lock=require('game.Locks')
@@ -35,24 +36,19 @@ function F.begin(g,s)
  end
  g.cache=g.chests[1]
  for i,v in ipairs(rooms) do if i~=1 and v~=g.map.exit and v~=g.map.center and not (g.id==5 and i==25) then
-  g.packs[#g.packs+1]={x=v[1],z=v[2],size=v[3]>=19 and 4 or i%2+2}
+  g.packs[#g.packs+1]={x=v[1],z=v[2]}
  end end
  for _,box in ipairs(g.chests) do
-  if box.kind=='guard' then g.packs[#g.packs+1]={x=box.x,z=box.z,size=3,box=box} end
+  if box.kind=='guard' then g.packs[#g.packs+1]={x=box.x,z=box.z,box=box} end
  end
+ Packs.assign(g)
  survey(g)
 end
 function F.encounters(g,spawn)
  local p=g.p
  for _,pack in ipairs(g.packs) do
   if not pack.awake and near(p,pack,25) then
-   pack.awake=true
-   for i=1,pack.size do
-    local a=i*2.4+pack.z;local x,z=pack.x+cos(a)*4,pack.z+sin(a)*4
-    if g.terrain.depth(x,z)<1.3 then x,z=pack.x,pack.z end
-    local v=spawn(g,x,z,i==1 and 'gunner' or 'drone')
-    if pack.box then v.guard=pack.box;v.hp=math.ceil(v.hp*1.6);v.max=v.hp end
-   end
+   Packs.wake(g,pack,spawn)
   end
  end
 end
@@ -62,12 +58,12 @@ function F.explore(g,fired,notice,sound,emit)
  if g.pin and near(p,g.pin,2.3) then g.pin=nil;g.path=nil;notice(g,'已到达标记位置') end
  for _,v in ipairs(g.stations) do
   if not v.active and near(p,v,4) then
-   v.active=true;sound(g,'objective');notice(g,v.name..'已点亮，打开地图可传送')
+   v.active=true;sound(g,'signal');notice(g,v.name..'已点亮，打开地图可传送')
    emit(g,'ring',v.x,v.z,.58,{size=4})
   end
  end
  for i,b in ipairs(g.chests) do if not b.got then
-  if not b.found and near(p,b,13) and g.terrain.clear(p,b) then b.found=true;sound(g,'pickup') end
+  if not b.found and near(p,b,13) and g.terrain.clear(p,b) then b.found=true;sound(g,'ui') end
   if b.found and b.lock and not b.lock.solved then
    Lock.step(g,b,notice,sound,emit)
   elseif b.found and near(p,b,3.6) then
@@ -85,7 +81,12 @@ function F.explore(g,fired,notice,sound,emit)
     if b.kind=='guard' then coins,metal=90,3 elseif b.kind=='seal' then coins,metal=60,2 elseif i==1 then coins,metal=70,2 end
     g.earned=g.earned+coins;g.alloy=g.alloy+metal
     p.hp=min(g.stats.hp,p.hp+30);p.shield=p.maxShield
-    sound(g,'crate_open');emit(g,'ring',b.x,b.z,.6,{size=4.5})
+    sound(g,'chest');emit(g,'ring',b.x,b.z,.6,{size=4.5})
+    if b.kind=='guard' then
+     require('game.Supplies').open(g,{kind='elite'})
+     g.kit.lastUntil=g.elapsed+5.5
+    end
+    require('game.Director').raise(g,b.kind=='guard' and 3 or 2)
     T.take(g,b.lock and 'puzzle' or b.kind=='guard' and 'guard' or 'cache')
     notice(g,b.name..'  +'..coins..'信用点  +'..metal..'合金')
    end
@@ -97,9 +98,9 @@ function F.travel(g,i)
  if g.timer then return false,'核心过热，无法传送' end
  local v=g.stations[i];if not v or not v.active then return false,'尚未点亮' end
  if near(g.p,v,4) then return false,'已在此处' end
- for _,e in ipairs(g.foes) do if near(e,g.p,13) then return false,'附近有敌人，暂时无法传送' end end
- g.p.x,g.p.z=v.x,v.z;g.p.immune=1.5;g.burst=0;g.bolts={};g.fx={};g.exitTime=0;g.target=nil
- g.path=nil;g.prompt=nil;g.puzzle=nil;g.searching=nil;g.message=0;g.cold=0;survey(g)
+ for _,e in ipairs(g.foes) do if e.kind~='courier' and near(e,g.p,13) then return false,'附近有敌人，暂时无法传送' end end
+ g.p.x,g.p.z=v.x,v.z;g.p.immune=1.5;g.burst=0;g.bolts={};g.fx={};g.focus=nil;g.slow=0;g.fields={};g.bombs={};g.exitTime=0;g.target=nil
+ g.path=nil;g.prompt=nil;g.puzzle=nil;g.searching=nil;g.supplying=nil;g.lastCrate=nil;g.message=0;g.cold=0;survey(g)
  return true
 end
 function F.guide(g,goal)

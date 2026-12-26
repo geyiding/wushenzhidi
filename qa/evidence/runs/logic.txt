@@ -1,0 +1,104 @@
+COMPILE 74 scripts and fixtures PASS
+RUNS	migration / bad mask / lock / upgrade price + cap	PASS
+RUNS	16 slots / minimum value exchange / refusal / protected item / loss	PASS
+RUNS	starting gear limited / affix capacity / same-tier reroll / reforge	PASS
+RUNS	all 12 traits in actual weapon simulation	PASS
+RUNS	20 repeat landings at ruins / no loot within 12 m	PASS
+RUNS routes	120	event markers	848	crates	30	changed runs
+RUNS	event pod	PASS
+RUNS	event relay	PASS
+RUNS	event hunt	PASS
+RUNS	event dealer	PASS
+RUNS	event hive	PASS
+RUNS	heat thresholds and wild boss / no-med contract	PASS
+RUNS	difficulty unlock / deep run / early extraction / local red research once	PASS
+ARCADE routes	1	金沙遗迹	-8,-124 / 54,-100 / 116,-64 / -118,100
+ARCADE routes	2	风蚀列车	-143,-83 / -77,-8 / -40,85 / -129,99
+ARCADE routes	3	霜裂冰原	-8,-131 / -138,-66 / 71,108 / -44,-11
+ARCADE routes	4	极夜驿站	-30,-135 / -84,-41 / -138,-17 / 98,-4
+ARCADE routes	5	菌光深林	-8,-126 / 42,-113 / 100,-68 / -28,69
+ARCADE routes	6	蜂巢盆地	-8,-128 / -114,-68 / 111,-65 / 113,53
+ARCADE routes	7	熔芯钢厂	-105,-126 / -101,19 / -30,-56 / 100,-57
+ARCADE routes	8	倒计时深井	-91,-106 / -0,-75 / -133,-8 / 138,54
+ARCADE routes	9	归航中枢	6,-139 / -112,-66 / 131,65 / 7,81
+ARCADE routes	10	漂流电台	-6,-118 / -124,-118 / -130,68 / 53,-47
+ARCADE all 125 payouts, pairs, triples, middle fallback and repeat protection PASS
+ARCADE skip accepted delivery and immediate exit pays once PASS
+ARCADE all hold positions / resume / cargo-only banking / loss PASS
+ARCADE timing / reversed sweep / zero retry / graded rewards PASS
+ARCADE replay / recover from error / countdown / hostile / boarding gates PASS
+SUPPLY	1	19	reachable
+SUPPLY	2	21	reachable
+SUPPLY	3	19	reachable
+SUPPLY	4	21	reachable
+SUPPLY	5	31	reachable
+SUPPLY	6	21	reachable
+SUPPLY	7	19	reachable
+SUPPLY	8	20	reachable
+SUPPLY	9	20	reachable
+SUPPLY	10	21	reachable
+ARMOR 6 suits / shield overflow / durability break / no swap refill / repair / pulse PASS
+AMMO 4 payloads / AP wear 78 / burning / splash / freeze / auto fallback PASS
+WEAPON 54 quality variants / 3 exclusive mods / switch retains mag PASS
+KIT 212 containers / recovery / withdrawal rollback / early and normal win / death / legacy / elite / salvage PASS
+BROOD 脉冲步枪 18 kills / 18 attacks / 3.13s / hp 100 shield 48
+BROOD 散射炮 18 kills / 6 attacks / 1.85s / hp 100 shield 54
+BROOD 轨道枪 18 kills / 18 attacks / 10.52s / hp 82 shield 0
+BROOD 弧光链枪 18 kills / 6 attacks / 1.52s / hp 100 shield 60
+BROOD 霜针冲锋枪 18 kills / 18 attacks / 2.85s / hp 100 shield 48
+BROOD 熔爆重炮 18 kills / 2 attacks / 0.65s / hp 100 shield 60
+BROOD 双刃匕首 18 kills / 18 attacks / 2.68s / hp 100 shield 48
+BROOD 裂阵长枪 18 kills / 5 attacks / 1.68s / hp 100 shield 54
+BROOD 破城战斧 18 kills / 3 attacks / 1.42s / hp 100 shield 60
+PLATE 脉冲步枪 breaks on hit 16 / kills on hit 21
+PLATE 轨道枪 breaks on hit 1 / kills on hit 3
+PLATE 裂阵长枪 breaks on hit 2 / kills on hit 3
+HEAVY pulse cracks shell, slam hits and misses, punish damage 38 vs 26 passed
+WARD 60% protection, no stacking or wall links, replacement, destruction and pulse passed
+BLAST timed self-detonation, collateral, disarm and delayed chain passed
+SPLIT six guard offspring, 26 local cap, pulse finisher passed
+GUARD hive vault stays locked through split, pays once after clear
+SITE	金沙遗迹	broods	3	all loaded actors	79
+SITE	风蚀列车	broods	5	all loaded actors	115
+SITE	霜裂冰原	broods	4	all loaded actors	103
+SITE	极夜驿站	broods	5	all loaded actors	123
+SITE	菌光深林	broods	8	all loaded actors	200
+SITE	蜂巢盆地	broods	7	all loaded actors	159
+SITE	熔芯钢厂	broods	4	all loaded actors	117
+SITE	倒计时深井	broods	5	all loaded actors	136
+SITE	归航中枢	broods	5	all loaded actors	142
+SITE	漂流电台	broods	5	all loaded actors	142
+ARCHETYPES 6 roles, 9 weapons, 10 sites PASS
+BATTLE flanking drone and three-shot strafe passed
+BATTLE ram frontal reduction, pulse interruption, sidestep, collision and punish passed
+BATTLE sniper and mortar locked hits and movement evasion passed
+BATTLE heal, interruption, focus fallback, cycling and dead target passed
+BATTLE courier flight and local drop exactly once passed
+BATTLE four boss patterns, half-health shield transition, frost and expiry passed
+Drops per 10000	salvage	5300,2800,1410,430,55,5
+Drops per 10000	cache	1900,3000,3000,1700,380,20
+Drops per 10000	puzzle	0,900,3750,3850,1400,100
+Drops per 10000	guard	0,600,2950,4350,1950,150
+Unique goods, min/max credits and connected salvage boxes	150	4	7413	193
+Weapon	1	脉冲步枪	脉冲弹	26	PASS
+Weapon	2	散射炮	霰弹	50	PASS
+Weapon	3	轨道枪	钨芯弹	87	PASS
+Weapon	4	弧光链枪	电弧弹	33	PASS
+Weapon	5	霜针冲锋枪	冰针弹	21	PASS
+Weapon	6	熔爆重炮	高爆弹	83	PASS
+Weapon	7	双刃匕首	双刃	35	PASS
+Weapon	8	裂阵长枪	枪锋	93	PASS
+Weapon	9	破城战斧	重刃	165	PASS
+HAUL PASS: no combat buffs, sales, migration, death, interrupted search and departure
+map, location, connected samples (1m), seconds, kills, final hp, credits, alloy, status
+ROUTES	1	金沙遗迹	52421	510	52	100	1092	20	PASS
+ROUTES	2	风蚀列车	43707	376	56	100	1116	20	PASS
+ROUTES	3	霜裂冰原	41607	588	100	96	1380	20	PASS
+ROUTES	4	极夜驿站	42515	502	99	100	1374	20	PASS
+ROUTES	5	菌光深林	45172	538	168	100	1813	21	PASS
+ROUTES	6	蜂巢盆地	37801	487	155	100	1710	20	PASS
+ROUTES	7	熔芯钢厂	38448	568	92	100	1332	20	PASS
+ROUTES	8	倒计时深井	36666	400	89	100	1314	20	PASS
+ROUTES	9	归航中枢	37219	570	120	100	1500	20	PASS
+ROUTES	10	漂流电台	39087	514	97	100	1362	20	PASS
+ROUTES 80 caches, 30 puzzles, 10 extractions, re-entry and old saves passed

@@ -1,3 +1,5 @@
+local Rules=require('game.RunRules')
+local Kit=require('game.FieldKit')
 -- Permanent ids: 15 local finds per landing site, in ascending appraisal order.
 -- Physical stock and lifetime discovery are separate. Nothing here modifies combat.
 local T={items={},size=15}
@@ -24,7 +26,7 @@ for site,row in ipairs(names) do
   while slot>ranges[grade][2] do grade=grade+1 end
   local id=#T.items+1
   local price=math.floor(base[slot]*(1+.085*(site-1))+.5)
-  T.items[id]={id=id,name=name,site=site,slot=slot,grade=grade,price=price,color=T.colors[grade]}
+  T.items[id]={id=id,name=name,site=site,slot=slot,grade=grade,price=price,color=T.colors[grade],slots=grade>=5 and 3 or grade>=3 and 2 or 1}
  end
 end
 -- Cumulative weights per 10,000 rolls. Every site can produce all six tiers.
@@ -43,6 +45,7 @@ function T.roll(site,source,random)
  end end
 end
 function T.begin(g)
+ g.capacity=Rules.capacity(g.kit.profile);g.used=0;g.pending={}
  g.bag={};g.value=0;g.lootCount=0;g.stashes={}
  for i,p in ipairs(g.map.rooms) do
   if i~=1 and p~=g.map.exit and p~=g.map.center then
@@ -58,13 +61,72 @@ function T.begin(g)
   end
  end
 end
+-- Never silently delete valuable loot. The overflow dialog proposes the
+-- cheapest set of individual pieces that frees enough room, excluding insurance.
+function T.remove(g,id,count)
+ local left=(g.bag[id] or 0)-count
+ if left<0 or left==0 and g.secured==id then return false end
+ g.bag[id]=left>0 and left or nil
+ if left==0 and g.find and g.find.id==id then g.find=nil end
+ g.used=g.used-count*T.items[id].slots;g.value=g.value-count*T.items[id].price
+ g.lootCount=g.lootCount-count
+ return true
+end
+function T.plan(g)
+ local q=g.pending[1];if not q then return end
+ local need=g.used+q.item.slots*q.n-g.capacity
+ local dp={[0]={cost=0,items={}}}
+ for id=(g.id-1)*15+1,g.id*15 do
+  local p=T.items[id]
+  for _=1,(g.bag[id] or 0)-(g.secured==id and 1 or 0) do
+   for j=need-1,0,-1 do
+    local old=dp[j];local dest=math.min(need,j+p.slots)
+    if old and (not dp[dest] or old.cost+p.price<dp[dest].cost) then
+     local next={cost=old.cost+p.price,items={table.unpack(old.items)}}
+     next.items[#next.items+1]=id;dp[dest]=next
+    end
+   end
+  end
+ end
+ q.swap=dp[math.max(need,0)]
+ return q
+end
+function T.resolve(g,accept)
+ local q=T.plan(g);if not q or (accept and not q.swap) then return false end
+ table.remove(g.pending,1)
+ if accept then
+  for _,id in ipairs(q.swap.items) do assert(T.remove(g,id,1)) end
+  T.award(g,q.item,q.n,false)
+ end
+ return true
+end
+function T.archive(s,item,n)
+ local key='stock'..item.id;local book='book'..item.site
+ s[key]=s[key]+n;s[book]=s[book]|(1<<(item.slot-1))
+end
+function T.insure(s,g)
+ if g.paid or g.insured or not g.secured or not g.bag[g.secured] or s.locker~=1 then return false end
+ local id=g.secured;local p=T.items[id];g.insured=p
+ T.archive(s,p,1)
+ return true
+end
+function T.award(g,item,n,displayed)
+ if g.capacity and g.used+n*item.slots>g.capacity then
+  g.pending[#g.pending+1]={item=item,n=n}
+  return item,false
+ end
+ if g.capacity then g.used=g.used+n*item.slots end
+ g.bag[item.id]=(g.bag[item.id] or 0)+n
+ g.value=g.value+item.price*n;g.lootCount=g.lootCount+n
+ if not displayed then
+  g.find=item;g.findUntil=g.elapsed+2.65
+  if item.grade>=5 then g.rare=item
+  else g.events[#g.events+1]={sound='loot'..item.grade,delay=.14} end
+ end
+ return item,true
+end
 function T.take(g,source)
- local item=T.roll(g.id,source)
- g.bag[item.id]=(g.bag[item.id] or 0)+1
- g.value=g.value+item.price;g.lootCount=g.lootCount+1
- g.find=item;g.findUntil=g.elapsed+2.65
- if item.grade>=5 then g.rare=item end
- return item
+ return T.award(g,T.roll(g.id,source),1)
 end
 function T.search(g,dt,sound,emit)
  g.searching=nil
@@ -72,17 +134,19 @@ function T.search(g,dt,sound,emit)
   local d=(g.p.x-v.x)^2+(g.p.z-v.z)^2
   if d<121 and not v.seen and g.terrain.clear(g.p,v) then v.seen=true end
   if d<3.61 and v.seen and not g.puzzle and g.terrain.clear(g.p,v) then
+   if (v.progress or 0)==0 then sound(g,'search') end
    v.progress=(v.progress or 0)+dt
    g.searching=v
    if v.progress>=.85 then
     v.got=true;g.searching=nil
-    T.take(g,'salvage');sound(g,'pickup');emit(g,'ring',v.x,v.z,.42,{size=2.1})
+    require('game.Director').raise(g,1)
+    T.take(g,'salvage');sound(g,'pack');emit(g,'ring',v.x,v.z,.42,{size=2.1})
    end
   else v.progress=0 end
  end end
 end
 function T.dock(g)
- if g.lootCount==0 or g.phase=='evac' or g.timer then return end
+ if (g.lootCount==0 and not Kit.cargo(g)) or g.phase=='evac' or g.timer then return end
  local best,dd=nil,math.huge
  for _,v in ipairs(g.stations) do if v.active then
   local d=(v.x-g.p.x)^2+(v.z-g.p.z)^2
@@ -98,8 +162,7 @@ function T.depart(g)
 end
 function T.deposit(s,g)
  for id,n in pairs(g.bag) do
-  local item=T.items[id];local key='stock'..id;local book='book'..item.site
-  s[key]=s[key]+n;s[book]=s[book]|(1<<(item.slot-1))
+  T.archive(s,T.items[id],n)
  end
 end
 function T.seen(s,item) return s['book'..item.site]&(1<<(item.slot-1))~=0 end

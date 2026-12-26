@@ -1,0 +1,22 @@
+[2026-12-26 19_20_46_955][1082][Script] CAMPAIGN WIN 1 t=216 hp=100 kills=30 saved
+[2026-12-26 19_20_57_447][1700][Script] CAMPAIGN WIN 2 t=113 hp=100 kills=23 saved
+[2026-12-26 19_21_10_236][2453][Script] CAMPAIGN WIN 3 t=141 hp=100 kills=38 saved
+[2026-12-26 19_21_24_107][3272][Script] CAMPAIGN WIN 4 t=158 hp=100 kills=34 saved
+[2026-12-26 19_21_43_811][4404][Script] CAMPAIGN WIN 5 t=216 hp=100 kills=128 saved
+[2026-12-26 19_21_59_800][5346][Script] CAMPAIGN WIN 6 t=180 hp=100 kills=92 saved
+[2026-12-26 19_22_13_268][6142][Script] CAMPAIGN WIN 7 t=156 hp=100 kills=33 saved
+[2026-12-26 19_22_24_653][6814][Script] CAMPAIGN WIN 8 t=121 hp=100 kills=54 saved
+[2026-12-26 19_22_39_065][7667][Script] CAMPAIGN WIN 9 t=169 hp=100 kills=48 saved
+[2026-12-26 19_22_55_038][8614][Script] CAMPAIGN WIN 10 t=180 hp=100 kills=79 saved
+[2026-12-26 19_22_58_130][8798][Script] CAMPAIGN 26193 ALL 10 SITES 25 ITEMS 5 SETS RELOADED
+[2026-12-26 19_26_54_301][231][Script] HAUL natural crates / bag switch / field-only extraction / saved rig 6 gun 6
+[2026-12-26 19_26_55_490][298][Script] HAUL warehouse / re-equip / re-entry PASS
+[2026-12-26 19_26_14_679][133][Script] HAUL reserve debit / special ammo / heal / repair / abandon / reload PASS
+[2026-12-26 19_27_42_045][384][Script] HAUL 1 field search / return / cargo-only extraction / reload passed
+[2026-12-26 19_27_42_476][409][Script] HAUL single sale / cancellation / double tap / discovery passed
+[2026-12-26 19_27_43_784][486][Script] HAUL all purchases, equipment and saves passed
+[2026-12-26 19_27_54_301][82][Script] WSQA both intel pages and frozen simulation passed
+[2026-12-26 19_27_54_707][106][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 19_27_56_876][228][Script] WSQA death, retry, corrupt slot fallback passed
+[2026-12-26 19_28_03_679][92][Script] DECK all 25 journal entries loaded
+[2026-12-26 19_28_05_227][183][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS

@@ -1,0 +1,12 @@
+intro PASS 120 frames
+field PASS 112 frames
+field360 PASS 112 frames
+memory PASS 131 frames
+dial PASS 135 frames
+choice360 PASS 176 frames
+settled390 PASS 175 frames
+result PASS 240 frames ARCADE drag / background / resume / holds / exact payout 石匠凿  × 2
+markers PASS 102 frames
+arcTrip PASS 345 frames ARCADE drag / background / resume / holds / exact payout 朱砂瓶  × 2 ARCADE landing / claim / extract / profile reload PASS
+memoryPlay PASS 272 frames ARCADE memory wrong / retry / exact sequence PASS
+dialPlay PASS 222 frames ARCADE dial three hits, weapon in kit PASS

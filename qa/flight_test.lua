@@ -55,7 +55,10 @@ local function flow()
   tap('launch');while a.screen=='landing' do wait() end
   local g=a.run;assert(g.id==i);local prev=''
   while a.screen=='play' or a.screen=='loot' do
-   if a.screen=='loot' then if a.loot.t>2.22 then Game.action(a,'primary') end;cmd={}
+   if a.panel=='swap' then
+    local q=g.pending[1]
+    Game.action(a,q.swap and q.item.price*q.n>q.swap.cost and 'accept' or 'pass');cmd={}
+   elseif a.screen=='loot' then if a.loot.t>2.22 then Game.action(a,'primary') end;cmd={}
    else
     if prev~=g.phase then print('CAMPAIGN '..f..' map '..i..' '..g.phase);prev=g.phase end
     cmd=drive(g)
@@ -92,7 +95,7 @@ function TestUpdate()
  tick()
  -- Collapse travel time only. UI taps, loading, reveals and settlement get full frames.
  for _=1,3 do
-  if hold or a.screen~='play' or #W.pending>0 then break end
+  if hold or a.panel or a.screen~='play' or #W.pending>0 then break end
   tick()
  end
 end

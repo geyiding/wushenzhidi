@@ -1,3 +1,4 @@
+local Cabinets=require('game.Cabinets')
 -- A shoreline is clipped against exactly the triangles sampled in Terrain.depth.
 -- Only chunks around the camera own drawables. Re-entry uses the same seed.
 local S=require('game.Scenery')
@@ -391,6 +392,29 @@ function V.open(w,g)
 end
 function V.update(w,g)
  V.stream(w,g,false)
+ Cabinets.update(w,g)
+ for _,o in ipairs(g.incidents) do
+  if not o.done and (o.x-g.p.x)^2+(o.z-g.p.z)^2<30^2 then
+   if not o.node then
+    local m=M.new(w.scene,'Signal');local c=o.def.color
+    m:disc(0,0,0,1.59,.28,0x263c4d,8);m:disc(0,.28,0,1.38,.15,c,8)
+    m:disc(0,.43,0,1.18,.16,0x162431,8)
+    for i=1,4 do
+     local a=i*pi/2
+     m:box(cos(a)*1.26,.71,sin(a)*1.26,.27,1.28,.27,0x475972)
+     m:box(cos(a)*1.26,1.42,sin(a)*1.26,.24,.24,.24,c)
+    end
+    m:loft(0,.78,0,6,c,{{0,.06},{.67,.57},{1.53,.02,.02,0,0,0xfceeff}})
+    o.node=m:finish(w.mat);o.node.position=Vector3(o.x,0,o.z)
+   end
+   o.node.rotation=Quaternion(0,g.elapsed*24,0)
+  elseif o.node then o.node:Remove();o.node=nil end
+ end
+ for _,v in ipairs(g.crates) do
+  if v.seen and not v.got and (v.x-g.p.x)^2+(v.z-g.p.z)^2<28^2 then
+   if not v.node then v.node=A.device(w.scene,w.mat,v.kind);v.node.position=Vector3(v.x,0,v.z) end
+  elseif v.node then v.node:Remove();v.node=nil end
+ end
  for i,v in ipairs(g.stashes) do w.salvage[i].enabled=v.seen and not v.got end
  for i,b in ipairs(g.chests) do
   w.boxes[i].enabled=b.found and not b.got

@@ -1,9 +1,26 @@
+local Kit=require('game.FieldKit')
+local EnemyModels=require('game.EnemyModels')
 local M=require('game.Mesh')
 local A={}
 local steel,ink,silver,white,orange,cyan,eye=0x46556a,0x152033,0x889da9,0xeee9d6,0xfa8125,0x42f5ff,0xe0ffff
 function A.device(root,mat,kind)
  local s=M.new(root,kind);local c=kind=='cache' and 0xf17cff or kind=='escort' and cyan or orange
- if kind=='salvage' then
+ if Kit.crates[kind] then
+  local tint=Kit.crates[kind][2];local w=kind=='arms' and 2.05 or kind=='scrap' and .89 or 1.4
+  local h=kind=='scrap' and .39 or kind=='vest' and .94 or .64
+  s:box(0,h*.5,0,w,h,1.02,ink);s:box(0,h,0,w+.05,.16,1.09,steel)
+  for d=-1,1,2 do
+   s:box(d*w*.39,h*.53,0,.12,h+.15,1.13,tint)
+   s:box(0,h*.64,d*.52,w*.44,.16,.12,tint)
+  end
+  if kind=='aid' then
+   s:box(0,h+.1,0,.61,.045,.19,white);s:box(0,h+.11,0,.19,.05,.63,white)
+  elseif kind=='rounds' then
+   for j=-1,1 do s:box(j*.23,h+.12,0,.11,.12,.59,tint) end
+  elseif kind=='vest' then
+   s:disc(0,h+.09,0,.36,.06,tint,6);s:disc(0,h+.15,0,.23,.04,ink,6)
+  else s:box(0,h+.11,0,w*.46,.09,.26,tint) end
+ elseif kind=='salvage' then
   s:box(0,.32,0,1.37,.64,1.05,0x273745)
   s:box(0,.64,0,1.44,.2,1.1,0xac6431)
   for d=-1,1,2 do s:box(d*.44,.39,0,.14,.76,1.14,0xe4b561) end
@@ -29,7 +46,9 @@ function A.device(root,mat,kind)
  end
  return s:finish(mat)
 end
-function A.actor(root,mat,kind,gun)
+function A.actor(root,mat,kind,gun,mode,rig)
+ local special=EnemyModels.make(root,mat,kind)
+ if special then return special end
  if kind=='hive' or kind=='relay' or kind=='convoy' then return {body=A.device(root,mat,kind)} end
  local body=root:CreateChild(kind);local s=M.new(body,'Shell');local legs={};local weapon
  if kind=='hunter' then
@@ -51,6 +70,16 @@ function A.actor(root,mat,kind,gun)
    local l=M.new(body,'Boot');l:box(0,-.26,0,.302,.50,.34,ink);l:box(0,-.18,0,.33,.24,.36,steel)
    l:box(0,-.59,0,.286,.341,.33,white);l:box(0,-.46,.147,.245,.22,.129,orange);l:box(0,-.755,.062,.34,.195,.48,ink)
    local leg=l:finish(mat);leg.position=Vector3(i*.196,.839,.096*i);legs[#legs+1]=leg
+  end
+  if Kit.armor[rig] then
+   local c=Kit.armor[rig][5];local heavy=rig==5 or rig==6
+   for d=-1,1,2 do
+    s:orb(d*.49,1.39,.02,heavy and .31 or .235,.21,.29,c,7)
+    s:box(d*.33,1.04,-.285,.18,.55,.21,steel)
+    s:box(d*.33,1.19,-.405,.13,.14,.05,c)
+   end
+   s:box(0,1.13,.34,.68,.51,.12,steel)
+   s:box(0,1.13,.42,.51,.22,.06,c);s:box(0,1.23,-.59,.43,.22,.09,c)
   end
   if gun and gun>=7 then
    local blade=M.new(body,'Melee')
@@ -119,7 +148,7 @@ function A.actor(root,mat,kind,gun)
     s:box(i*.33,.163,.02,.378,.19,.501,steel);s:box(i*.33,.317,.28,.13,.068,.079,trim)
    end
   end
-  if titan then body.scale=Vector3(2.14,2.14,2.14) elseif not big then body.scale=Vector3(.82,.82,.82) end
+  if titan then EnemyModels.crown(s,mode);body.scale=Vector3(2.14,2.14,2.14) elseif not big then body.scale=Vector3(.82,.82,.82) end
  end
  return {body=body,mesh=s:finish(mat),legs=legs,weapon=weapon}
 end

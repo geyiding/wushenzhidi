@@ -41,7 +41,7 @@ A.images={'sand','ice','grove','lava','orbit'}
 for i,m in ipairs(A) do
  m.region=(i+1)//2;m.world=A.worlds[m.region];m.floor=i==1 and 'amber' or 'ground'..i
  if i~=5 then routes(m,i) end
- m.id=i;m.cache=m.secrets[1]
+ m.id=i;m.cache=m.secrets[1];m.art='objects/'..m.icon..'.png'
  m.maskKey=i==5 and 'forestMask' or 'survey'..i
  m.timeKey=i==5 and 'forestBest' or 'routeBest'..i
 end

@@ -1,0 +1,13 @@
+ruins 1210x637 PASS BATTLE ruins branch passed, kills=3 remaining=9
+basin 1210x637 PASS BATTLE basin branch passed, kills=3 remaining=13
+cannon 1210x637 PASS BATTLE cannon branch passed, kills=6 remaining=10
+brood 1180x620 PASS
+armor 1180x620 PASS
+shatter 1180x620 PASS
+tower 1180x620 PASS
+bomb 1180x620 PASS
+split 1180x620 PASS
+more 1180x620 PASS
+moreMobile 360x667 PASS
+armorMobile 390x844 PASS
+intelMobile 390x844 PASS

@@ -1,0 +1,81 @@
+{
+    "version": 2,
+    "script": "C:/Users/Administrator/Desktop/无神之地/qa/treasure_run.lua",
+    "result": "PASS",
+    "duration_ms": 9933,
+    "frames_completed": 560,
+    "phases": {
+        "load": {
+            "result": "PASS",
+            "errors": []
+        },
+        "init": {
+            "result": "PASS",
+            "errors": []
+        },
+        "run": {
+            "result": "PASS",
+            "errors": []
+        },
+        "scene": {
+            "result": "PASS",
+            "errors": [],
+            "node_count": 0,
+            "component_count": 0,
+            "scene_exists": false
+        }
+    },
+    "state_snapshots": [
+        {
+            "frame": 1,
+            "phase": "init",
+            "nodes": 0,
+            "components": 0,
+            "hash": 0,
+            "frame_time_ms": 189.35580444335938
+        },
+        {
+            "frame": 10,
+            "phase": "run",
+            "nodes": 3,
+            "components": 4,
+            "hash": 45933509,
+            "frame_time_ms": 77.77140045166016
+        },
+        {
+            "frame": 280,
+            "phase": "run",
+            "nodes": 51,
+            "components": 40,
+            "hash": 2919565145,
+            "frame_time_ms": 16.943899154663087
+        },
+        {
+            "frame": 560,
+            "phase": "run",
+            "nodes": 0,
+            "components": 0,
+            "hash": 0,
+            "frame_time_ms": 17.002899169921876
+        }
+    ],
+    "scene_stalled": false,
+    "max_frame_time_ms": 77.77140045166016,
+    "update_defined": false,
+    "component_census": {},
+    "test_result": "NOT_RUN",
+    "test_assertions": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0
+    },
+    "test_issues": [],
+    "missing_resources": [],
+    "missing_engine_resources": [],
+    "summary": {
+        "lua_errors": 0,
+        "resource_errors": 0,
+        "engine_errors": 0,
+        "total_errors": 0
+    }
+}

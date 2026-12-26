@@ -13,10 +13,27 @@ F.coords=coords
 local field
 local function carve(x,z,u,v,r)
  local dx,dz=u-x,v-z;local d=max(.01,dx*dx+dz*dz)
+ local lo,hi=floor((min(x,u)-r-8)/2),floor((max(x,u)+r+8)/2)
+ -- Rooms are circles. Keep their hot loop free of segment projection,
+ -- exponentiation, per-cell hash calculations and min/max calls.
  for j=floor((min(z,v)-r-8)/2),floor((max(z,v)+r+8)/2) do
-  for i=floor((min(x,u)-r-8)/2),floor((max(x,u)+r+8)/2) do
-   local a,b=2*i-x,2*j-z;local f=min(1,max(0,(a*dx+b*dz)/d))
-   local k=index(i,j);field[k]=max(field[k] or -9,r-sqrt((a-dx*f)^2+(b-dz*f)^2))
+  local k=index(lo,j);local b=2*j-z
+  if dx==0 and dz==0 then
+   local bb=b*b
+   for i=lo,hi do
+    local a=2*i-x;local h=r-sqrt(a*a+bb)
+    if h>(field[k] or -9) then field[k]=h elseif not field[k] then field[k]=-9 end
+    k=k+1
+   end
+  else
+   local dot=b*dz
+   for i=lo,hi do
+    local a=2*i-x;local t=(a*dx+dot)/d
+    if t<0 then t=0 elseif t>1 then t=1 end
+    local ax,az=a-dx*t,b-dz*t;local h=r-sqrt(ax*ax+az*az)
+    if h>(field[k] or -9) then field[k]=h elseif not field[k] then field[k]=-9 end
+    k=k+1
+   end
   end
  end
 end
@@ -87,8 +104,8 @@ local function snap(p)
  return best
 end
 local dirs={1,-1,stride,-stride,stride+1,stride-1,1-stride,-stride-1}
--- A* is run when a route changes, never once per enemy or per frame.
-function F.route(a,b)
+-- Optional expansion limit bounds local enemy detours. Player routes use the full map.
+function F.route(a,b,limit)
  local start,goal=snap(a),snap(b);if not start or not goal then return end
  local gx,gz=coords(goal);local cost,prev,done={[start]=0},{},{}
  local heap={}
@@ -115,6 +132,7 @@ function F.route(a,b)
    return path
   end
   if not done[k] then
+   if limit then limit=limit-1;if limit<0 then return end end
    done[k]=true
    for i,step in ipairs(dirs) do
     local n=k+step

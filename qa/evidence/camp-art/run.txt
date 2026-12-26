@@ -1,0 +1,13 @@
+deckFlow1300
+[2026-12-26 17_07_05_866][92][Script] DECK all 25 journal entries loaded
+[2026-12-26 17_07_07_434][183][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS
+deckFlow360
+[2026-12-26 17_07_12_276][92][Script] DECK all 25 journal entries loaded
+[2026-12-26 17_07_13_829][183][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS
+deckFlow390
+[2026-12-26 17_07_18_557][92][Script] DECK all 25 journal entries loaded
+[2026-12-26 17_07_20_111][183][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS
+haul
+[2026-12-26 17_03_29_633][352][Script] HAUL 1 field search / return / cargo-only extraction / reload passed
+[2026-12-26 17_03_30_065][377][Script] HAUL single sale / cancellation / double tap / discovery passed
+[2026-12-26 17_03_31_388][454][Script] HAUL all purchases, equipment and saves passed

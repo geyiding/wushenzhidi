@@ -1,0 +1,34 @@
+Lua 5.4 compile 56
+BATTLE flanking drone and three-shot strafe passed
+BATTLE ram frontal reduction, pulse interruption, sidestep, collision and punish passed
+BATTLE sniper and mortar locked hits and movement evasion passed
+BATTLE heal, interruption, focus fallback, cycling and dead target passed
+BATTLE courier flight and local drop exactly once passed
+BATTLE four boss patterns, half-health shield transition, frost and expiry passed
+Drops per 10000	salvage	5300,2800,1410,430,55,5
+Drops per 10000	cache	1900,3000,3000,1700,380,20
+Drops per 10000	puzzle	0,900,3750,3850,1400,100
+Drops per 10000	guard	0,600,2950,4350,1950,150
+Unique goods, min/max credits and connected salvage boxes	150	4	7413	193
+Weapon	1	脉冲步枪	脉冲弹	26	PASS
+Weapon	2	散射炮	霰弹	50	PASS
+Weapon	3	轨道枪	钨芯弹	87	PASS
+Weapon	4	弧光链枪	电弧弹	33	PASS
+Weapon	5	霜针冲锋枪	冰针弹	21	PASS
+Weapon	6	熔爆重炮	高爆弹	83	PASS
+Weapon	7	双刃匕首	双刃	35	PASS
+Weapon	8	裂阵长枪	枪锋	93	PASS
+Weapon	9	破城战斧	重刃	165	PASS
+HAUL PASS: no combat buffs, sales, migration, death, interrupted search and departure
+map, location, connected samples (1m), seconds, kills, final hp, credits, alloy, status
+ROUTES	1	金沙遗迹	52421	511	35	100	990	20	PASS
+ROUTES	2	风蚀列车	43707	378	32	100	972	20	PASS
+ROUTES	3	霜裂冰原	41607	589	41	88	1026	20	PASS
+ROUTES	4	极夜驿站	42515	502	49	100	1074	20	PASS
+ROUTES	5	菌光深林	45172	539	67	100	1207	21	PASS
+ROUTES	6	蜂巢盆地	37801	512	62	100	1152	20	PASS
+ROUTES	7	熔芯钢厂	38448	574	36	100	996	20	PASS
+ROUTES	8	倒计时深井	36666	400	35	100	990	20	PASS
+ROUTES	9	归航中枢	37219	576	48	100	1068	20	PASS
+ROUTES	10	漂流电台	39087	515	39	100	1014	20	PASS
+ROUTES 80 caches, 30 puzzles, 10 extractions, re-entry and old saves passed

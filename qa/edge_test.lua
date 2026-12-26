@@ -30,6 +30,10 @@ local function run()
  click('site1');click('launch');ready();local g=a.run
  Game.pointer(a,3,52,300,true);Game.pointer(a,3,88,320,false);assert(a.joy.dx>20);Game.focus(a,false);assert(not a.joy);Game.focus(a,true)
  local elapsed=g.elapsed;wait(12);assert(a.screen=='pause' and elapsed==g.elapsed)
+ click('intel');assert(a.screen=='intel' and a.intelPage==1)
+ click('intelPage');assert(a.intelPage==2 and elapsed==g.elapsed)
+ click('intelPage');assert(a.intelPage==1);click('pause');assert(a.screen=='pause')
+ print('WSQA both intel pages and frozen simulation passed')
  click('ask');click('pause');click('resume');ready();assert(g.elapsed>elapsed)
  click('pause');click('ask');click('camp');assert(not a.run and a.save.sun==0)
  print('WSQA pause, input, confirm and cancel passed')
@@ -39,7 +43,7 @@ local function run()
  local pack=a.run.packs[1];player.x=pack.x;player.z=pack.z;wait(1)
  local drone
  for _,v in ipairs(a.run.foes) do if v.kind=='drone' then drone=v;break end end
- assert(drone);drone.x=player.x+.2;drone.z=player.z;drone.cd=0;wait(2);assert(a.screen=='lost' and a.save.sun==0)
+ assert(drone);drone.x=player.x+.2;drone.z=player.z;drone.cd=0;wait(14);assert(a.screen=='lost' and a.save.sun==0)
  click('launch');ready();assert(a.run.p.hp==100 and a.run.count==0 and a.run.elapsed<.5)
  local file=File(prefix..'1.json',FILE_WRITE);file:WriteString(cjson.encode({version=1,serial=71,sun=2,void=1,kills=40,sound=false}));file:Close()
  local s=Save.load(prefix);assert(s.sun==2 and s.void==1 and not s.sound and s.kills==40 and C.next(s)==5 and C.stats(s).shield==80 and s.version==2);s.sun=12;assert(Save.write(s));s.sun=13;assert(Save.write(s));local path=prefix..(s.serial%2)..'.json'

@@ -1,0 +1,17 @@
+[2026-12-26 18_06_27_044][37][Script] BATTLE manual focus PASS
+[2026-12-26 17_41_50_055][1079][Script] CAMPAIGN WIN 1 t=216 hp=100 kills=18 saved
+[2026-12-26 17_42_00_492][1695][Script] CAMPAIGN WIN 2 t=113 hp=100 kills=16 saved
+[2026-12-26 17_42_13_123][2441][Script] CAMPAIGN WIN 3 t=140 hp=100 kills=21 saved
+[2026-12-26 17_42_27_027][3262][Script] CAMPAIGN WIN 4 t=160 hp=100 kills=25 saved
+[2026-12-26 17_42_47_230][4444][Script] CAMPAIGN WIN 5 t=229 hp=100 kills=49 saved
+[2026-12-26 17_43_03_995][5434][Script] CAMPAIGN WIN 6 t=192 hp=100 kills=34 saved
+[2026-12-26 17_43_18_031][6264][Script] CAMPAIGN WIN 7 t=165 hp=100 kills=19 saved
+[2026-12-26 17_43_29_823][6960][Script] CAMPAIGN WIN 8 t=129 hp=100 kills=17 saved
+[2026-12-26 17_43_44_868][7851][Script] CAMPAIGN WIN 9 t=178 hp=100 kills=20 saved
+[2026-12-26 17_44_01_104][8813][Script] CAMPAIGN WIN 10 t=186 hp=100 kills=25 saved
+[2026-12-26 17_44_04_196][8997][Script] CAMPAIGN 27030 ALL 10 SITES 25 ITEMS 5 SETS RELOADED
+[2026-12-26 17_35_38_477][89][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 17_35_40_611][205][Script] WSQA death, retry, corrupt slot fallback passed
+[2026-12-26 17_35_51_501][352][Script] HAUL 1 field search / return / cargo-only extraction / reload passed
+[2026-12-26 17_35_51_933][377][Script] HAUL single sale / cancellation / double tap / discovery passed
+[2026-12-26 17_35_53_255][454][Script] HAUL all purchases, equipment and saves passed

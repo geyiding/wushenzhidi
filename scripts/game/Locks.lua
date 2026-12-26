@@ -53,10 +53,10 @@ function L.step(g,b,notice,sound,emit)
    q.lit=0;q.step=0;q.untilTime=nil;q.retry=t+1.15
   end
   local v=q.plates[hit];emit(g,'ring',v.x,v.z,.38,{size=2})
-  sound(g,q.retry and 'ui_click' or 'pickup')
+  sound(g,q.retry and 'warning' or 'signal')
   if q.lit==7 then
    q.solved=true;g.puzzle=nil
-   sound(g,'objective');emit(g,'ring',b.x,b.z,.65,{size=6})
+   sound(g,'unlock');emit(g,'ring',b.x,b.z,.65,{size=6})
    notice(g,'封锁已解除，靠近取宝');return
   end
  end

@@ -638,6 +638,9 @@ local function spawnTimed(self)
     local col = self.col or TIER_DEF[tier].c
     local glow = self.glow or TIER_DEF[tier].glow
 
+    if self.info.onReveal then
+        once(self, "audio", tier == 4 and 0.55 or tm.intro * 0.65, self.info.onReveal)
+    end
     if tier == 4 then
         once(self, "boom", 0.55, function()
             fxShake(self.fx, 28, 0.5)

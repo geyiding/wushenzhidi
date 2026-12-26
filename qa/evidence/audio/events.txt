@@ -1,0 +1,21 @@
+[2026-12-26 19_56_13_878][0] INFO: Set audio mode 44100 Hz stereo interpolated
+[2026-12-26 19_56_14_747][17][Script] AUDIO 69 WAV assets played and duplicate starts suppressed
+[2026-12-26 19_56_16_054][84][Script] AUDIO hardware running, independent toggles, music and all five looping regions PASS
+[2026-12-26 19_56_16_373][103][Script] AUDIO pulse cancels detonation warning PASS
+[2026-12-26 19_56_17_364][162][Script] AUDIO shooting, armor impact, gold reveal and fast-forwarded red reveal once PASS
+[2026-12-26 19_56_17_718][183][Script] AUDIO pause, focus changes, delayed effects cleared and muted resume PASS
+[2026-12-26 19_56_01_390][0] INFO: Set audio mode 44100 Hz stereo interpolated
+[2026-12-26 19_56_02_240][17][Script] AUDIO 69 WAV assets played and duplicate starts suppressed
+[2026-12-26 19_56_03_580][84][Script] AUDIO hardware running, independent toggles, music and all five looping regions PASS
+[2026-12-26 19_56_03_898][103][Script] AUDIO pulse cancels detonation warning PASS
+[2026-12-26 19_56_04_891][162][Script] AUDIO shooting, armor impact, gold reveal and fast-forwarded red reveal once PASS
+[2026-12-26 19_56_07_650][0] INFO: Set audio mode 44100 Hz stereo interpolated
+[2026-12-26 19_56_08_415][17][Script] AUDIO 69 WAV assets played and duplicate starts suppressed
+[2026-12-26 19_56_09_746][84][Script] AUDIO hardware running, independent toggles, music and all five looping regions PASS
+[2026-12-26 19_56_10_068][103][Script] AUDIO pulse cancels detonation warning PASS
+[2026-12-26 19_56_11_060][162][Script] AUDIO shooting, armor impact, gold reveal and fast-forwarded red reveal once PASS
+[2026-12-26 19_54_17_075][0] INFO: Set audio mode 44100 Hz stereo interpolated
+[2026-12-26 19_52_14_035][0] INFO: Set audio mode 44100 Hz stereo interpolated
+[2026-12-26 19_52_16_176][82][Script] WSQA both intel pages and frozen simulation passed
+[2026-12-26 19_52_16_582][106][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 19_52_18_784][228][Script] WSQA death, retry, corrupt slot fallback passed

@@ -1,0 +1,32 @@
+2  assets/image/f7294808-93dd-4604-b110-6ba45783555a.webp  assets/art/scenes/hangar.jpg
+3  assets/image/8774da58-3a70-42a8-b3df-08610fbf0fe2.webp  assets/art/scenes/market.jpg
+4  assets/image/d0bf533a-2a53-4aac-a093-7f5650bd7896.webp  assets/art/scenes/armory.jpg
+5  assets/image/22c73c6d-b950-4da1-ac95-53268d507c07.webp  assets/art/scenes/camp.jpg
+6  assets/image/e9894539-e80a-4e80-9c8f-ec995bb6cede.webp  assets/art/scenes/training.jpg
+7  assets/image/eeda6274-d13a-4056-a066-59a196a1d232.webp  assets/art/scenes/bridge.jpg
+8  assets/image/1b7432d7-b152-4440-941b-2139969a1566.webp  assets/art/scenes/bounty.jpg
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon1.png  19  25  312  291
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon2.png  378  33  267  277
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon3.png  699  20  310  305
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon4.png  16  370  307  288
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon5.png  359  356  324  290
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon6.png  702  374  308  280
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon7.png  30  714  282  285
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon8.png  359  693  314  315
+1  assets/image/ea7b9f45-30bb-410b-9b83-e82e9753fde7.webp  assets/art/objects/weapon9.png  705  693  302  314
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/sun.png  63  15  194  292
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/dial.png  349  19  262  285
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/void.png  688  26  223  271
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/radio.png  986  24  268  277
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/seed.png  1335  37  222  247
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/ambercore.png  47  354  228  252
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/forge.png  344  343  273  275
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/ember.png  677  358  246  246
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/star.png  991  353  260  259
+9  assets/image/80b2964c-2526-4272-aa30-3638c45b789b.webp  assets/art/objects/ticket.png  1303  351  273  261
+10  assets/image/8d7ce6c4-0726-463d-ae31-28f5adb9bfd9.webp  assets/art/objects/buy1.png  42  77  338  280
+10  assets/image/8d7ce6c4-0726-463d-ae31-28f5adb9bfd9.webp  assets/art/objects/buy2.png  467  41  323  335
+10  assets/image/8d7ce6c4-0726-463d-ae31-28f5adb9bfd9.webp  assets/art/objects/buy3.png  905  44  286  333
+10  assets/image/8d7ce6c4-0726-463d-ae31-28f5adb9bfd9.webp  assets/art/objects/buy4.png  58  475  302  301
+10  assets/image/8d7ce6c4-0726-463d-ae31-28f5adb9bfd9.webp  assets/art/objects/buy5.png  460  486  329  280
+10  assets/image/8d7ce6c4-0726-463d-ae31-28f5adb9bfd9.webp  assets/art/objects/archive.png  868  472  344  304

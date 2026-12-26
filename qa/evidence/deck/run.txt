@@ -1,0 +1,17 @@
+deckFlow
+[2026-12-26 16_19_14_414][123][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS
+deckFlow360
+[2026-12-26 16_19_37_347][123][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS
+deckFlow390
+[2026-12-26 16_20_09_201][123][Script] DECK 8 screens, loot preview, contracts, archive, trade, gear, ship, skills and reload PASS
+deckHaul
+[2026-12-26 16_16_53_846][352][Script] HAUL 1 field search / return / cargo-only extraction / reload passed
+[2026-12-26 16_16_54_281][377][Script] HAUL single sale / cancellation / double tap / discovery passed
+[2026-12-26 16_16_55_577][454][Script] HAUL all purchases, equipment and saves passed
+deckEdge
+[2026-12-26 16_16_39_989][4][Script] CAMPAIGN cap, funds, skill, timeout and reward checks passed
+[2026-12-26 16_16_41_620][89][Script] WSQA pause, input, confirm and cancel passed
+[2026-12-26 16_16_43_584][197][Script] WSQA death, retry, corrupt slot fallback passed
+all
+[2026-12-26 16_17_06_228][342][Script] WAREHOUSE 150/150 thumbnails loaded and selected
+[2026-12-26 16_17_07_544][418][Script] WAREHOUSE pin, page, inspect, sales, save and navigation PASS

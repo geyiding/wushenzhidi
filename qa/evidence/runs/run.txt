@@ -1,0 +1,18 @@
+[2026-12-26 21_14_05_510][1120][Script] CAMPAIGN WIN 1 t=215 hp=100 kills=20 saved
+[2026-12-26 21_14_15_967][1736][Script] CAMPAIGN WIN 2 t=112 hp=100 kills=22 saved
+[2026-12-26 21_14_28_469][2471][Script] CAMPAIGN WIN 3 t=137 hp=100 kills=38 saved
+[2026-12-26 21_14_42_412][3295][Script] CAMPAIGN WIN 4 t=160 hp=100 kills=38 saved
+[2026-12-26 21_15_02_903][4481][Script] CAMPAIGN WIN 5 t=229 hp=100 kills=147 saved
+[2026-12-26 21_15_19_680][5458][Script] CAMPAIGN WIN 6 t=188 hp=100 kills=126 saved
+[2026-12-26 21_15_33_542][6276][Script] CAMPAIGN WIN 7 t=161 hp=100 kills=37 saved
+[2026-12-26 21_15_45_443][6979][Script] CAMPAIGN WIN 8 t=130 hp=100 kills=56 saved
+[2026-12-26 21_16_00_149][7845][Script] CAMPAIGN WIN 9 t=171 hp=100 kills=70 saved
+[2026-12-26 21_16_16_867][8808][Script] CAMPAIGN WIN 10 t=185 hp=100 kills=42 saved
+[2026-12-26 21_16_19_966][8992][Script] CAMPAIGN 26791 ALL 10 SITES 25 ITEMS 5 SETS RELOADED
+[2026-12-26 21_10_46_118][413][Script] RUNS natural hunt / alert 2 / extraction t=69 / contract reloaded PASS
+[2026-12-26 21_10_58_340][44][Script] RUNS forge charged once + swap persisted
+[2026-12-26 21_11_00_313][153][Script] RUNS forge full bag replacement and insurance deposited one item PASS
+[2026-12-26 21_11_05_246][128][Script] RUNS abandon full bag replacement and insurance deposited one item PASS
+[2026-12-26 21_10_21_503][50][Script] RUNS contract pagination / replace / deselect PASS
+[2026-12-26 21_11_09_885][89][Script] RUNS nightmare next wave PASS
+[2026-12-26 21_10_26_325][103][Script] RUNS dealer cancel / payment / one weapon / no double claim PASS
